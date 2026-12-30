@@ -1,0 +1,138 @@
+% C++ Journey — shared assignment style
+% Usage:
+%   \documentclass[11pt,a4paper]{article}
+%   \input{../../docs/tex/assignment-style.tex}   % or tex/... from docs/
+%   \definecolor{accent}{HTML}{XXXXXX}             % module colour
+%   \renewcommand{\journeyleft}{...}
+%   \renewcommand{\journeyright}{...}
+%   \begin{document}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,left=2.05cm,right=2.05cm,top=2.0cm,bottom=2.1cm,headheight=14pt,footskip=1.05cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,colortbl}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 0.5pt}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\emergencystretch}{1.5em}
+
+% ---------------------------------------------------------------- colours
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{linegray}{HTML}{E2E8F0}
+\definecolor{softgray}{HTML}{F8FAFC}
+\definecolor{accent}{HTML}{1D4ED8}   % overridden per assignment
+\definecolor{good}{HTML}{15803D}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{crit}{HTML}{BE123C}
+
+% ---------------------------------------------------------------- headers
+\providecommand{\journeyleft}{C++ Journey}
+\providecommand{\journeyright}{Assignment}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{accent!55}\hrule height 0.4pt width \headwidth}\vskip-\headrulewidth}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}\journeyleft}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}\journeyright}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}Page \thepage\ of \pageref{LastPage}}
+
+% ---------------------------------------------------------------- headings
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{ink}}
+  {\textcolor{accent}{\thesection}}{0.6em}{}
+\titlespacing*{\section}{0pt}{13pt plus 3pt minus 2pt}{5pt}
+
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{ink}}
+  {\textcolor{accent}{\thesubsection}}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 2pt}{3pt}
+
+\titleformat{\subsubsection}
+  {\sffamily\normalsize\bfseries\color{ink}}
+  {\textcolor{accent}{\thesubsubsection}}{0.6em}{}
+
+% ---------------------------------------------------------------- lists
+\setlist[itemize]{leftmargin=1.35em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.55em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\newlist{checklist}{itemize}{1}
+\setlist[checklist]{label=$\square$,leftmargin=1.5em,itemsep=2.5pt,topsep=3pt,parsep=0pt}
+
+% ---------------------------------------------------------------- boxes
+\tcbuselibrary{skins,breakable}
+
+\newtcolorbox{questionbox}{
+  enhanced, breakable, frame hidden, colback=accent!6, arc=1.6mm,
+  borderline west={3pt}{0pt}{accent},
+  left=3.4mm, right=3mm, top=2.3mm, bottom=2.3mm,
+  before upper={\sffamily\bfseries\footnotesize\color{accent}DRIVING QUESTION\par\vspace{2pt}}
+}
+
+\newtcolorbox{donebox}{
+  enhanced, breakable, frame hidden, colback=good!6, arc=1.6mm,
+  borderline west={3pt}{0pt}{good},
+  left=3.4mm, right=3mm, top=2.3mm, bottom=2.3mm,
+  before upper={\sffamily\bfseries\footnotesize\color{good}DEFINITION OF DONE\par\vspace{2pt}}
+}
+
+\newtcolorbox{rulebox}{
+  enhanced, breakable, frame hidden, colback=warn!6, arc=1.6mm,
+  borderline west={3pt}{0pt}{warn},
+  left=3.4mm, right=3mm, top=2.3mm, bottom=2.3mm,
+  before upper={\sffamily\bfseries\footnotesize\color{warn}RULES \& INTEGRITY\par\vspace{2pt}}
+}
+
+\newtcolorbox{notebox}{
+  enhanced, breakable, frame hidden, colback=softgray, arc=1.6mm,
+  borderline west={3pt}{0pt}{muted},
+  left=3.4mm, right=3mm, top=2.3mm, bottom=2.3mm,
+  before upper={\sffamily\bfseries\footnotesize\color{muted}NOTE\par\vspace{2pt}}
+}
+
+% ---------------------------------------------------------------- title block
+\newcommand{\assignmentheader}[4]{%
+\begin{tcolorbox}[enhanced, frame hidden, colback=accent!6, arc=2mm,
+  borderline west={3.4pt}{0pt}{accent}, left=4mm, right=4mm, top=3mm, bottom=3.2mm,
+  before skip=0pt, after skip=9pt]
+  {\sffamily\bfseries\footnotesize\color{accent}\MakeUppercase{#1}}\par\vspace{2pt}
+  {\sffamily\bfseries\fontsize{21}{25}\selectfont\color{ink}#2}\par\vspace{2pt}
+  {\sffamily\large\color{muted}#3}\par\vspace{5pt}
+  {\sffamily\footnotesize\color{muted}#4}
+\end{tcolorbox}}
+
+% At-a-glance table: 5 values → module, capstone, scaffold, effort, deliverables
+\newcommand{\glance}[5]{%
+\begingroup
+\arrayrulecolor{linegray}%
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries\footnotesize\color{muted}}l X@{}}
+\toprule
+Module & #1 \\
+Capstone & #2 \\
+Scaffold & #3 \\
+Effort & #4 \\
+Deliverables & #5 \\
+\bottomrule
+\end{tabularx}
+\endgroup
+\vspace{2pt}}
+
+% ---------------------------------------------------------------- skill marks
+\newcommand{\req}{\textcolor{accent}{\sffamily\bfseries\footnotesize required}}
+\newcommand{\help}{\textcolor{muted}{\sffamily\footnotesize helpful}}
+\newcommand{\earn}{\textcolor{good}{\sffamily\bfseries\footnotesize earned here}}
+
+% Status label for prerequisites inside prose
+\newcommand{\code}[1]{\texttt{#1}}

@@ -2,6 +2,8 @@
 
 *C++ skill tree · CONCURRENCY module capstone · scaffold level 1 of 4*
 
+**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
+
 > **Driving question:** Can I run many independent jobs in one process across all cores with deterministic results and clean shutdown — correct under TSan and stress, and scaling near-linearly?
 
 This repo is the first level of the scaffold ladder. Like a university assignment, you get the skeleton, behavior comments, build presets, and a **failing acceptance test suite** (your autograder). You write the implementation. Later capstones get less scaffolding and more design freedom.
@@ -78,4 +80,3 @@ Each Catch2 test case is a separate CTest test with a 120 s timeout. A deadlock 
 - **Weeks 5–6:** `parfarm` — N independent jobs, deterministic seeding, cancellation, pinning, scaling report.
 
 Those are deliberately left blank: fading the scaffold is the point.
-

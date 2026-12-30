@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\input{../../docs/tex/assignment-style.tex}
+
+\definecolor{accent}{HTML}{9F1239}
+\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 01 --- Concurrency}
+\renewcommand{\journeyright}{Assignment 01}
+\hypersetup{pdftitle={Assignment 01 --- Concurrency: workpool},pdfauthor={C++ Journey}}
+
+\begin{document}
+
+\assignmentheader
+  {C++ Journey \textperiodcentered\ Assignment 01}
+  {workpool: build a concurrency toolkit}
+  {Module 01 \textperiodcentered\ CONCURRENCY \textperiodcentered\ capstone: \texttt{workpool} + \texttt{parfarm}}
+  {Scaffold level 1 (guided) \textperiodcentered\ Estimated effort 5--6 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
+
+\glance
+  {01 \textperiodcentered\ CONCURRENCY}
+  {\texttt{workpool} + \texttt{parfarm} --- bounded queue, thread pool, lock-free ring buffer, parallel-job runner}
+  {Level 1 (guided): headers with behavior contracts and throwing stubs, 18 failing acceptance tests, CMake presets (\texttt{debug}, \texttt{release}, \texttt{asan}, \texttt{tsan}), \texttt{.clangd}, design-decision prompts}
+  {5--6 weeks. Weeks 1--2 use the provided scaffold; weeks 3--6 are designed by you.}
+  {Queue and pool implementations; green suite in four presets; benchmark suite; SPSC ring buffer; \texttt{parfarm}; \texttt{docs/decisions.md}; README}
+
+\begin{questionbox}
+Can I run many independent jobs in one process across all cores with deterministic results and clean shutdown --- correct under TSan and stress, and scaling near-linearly?
+\end{questionbox}
+
+\section{The brief}
+
+A single-threaded simulation is simple: one loop, one core, no coordination. The moment
+you want to use the other fifteen cores on independent runs, you need a program in which
+many workers share memory safely --- and that is where C++ gets genuinely hard: data
+races, deadlocks, spurious wakeups, shutdown order, exceptions crossing threads.
+
+In this assignment you build the coordination layer yourself. You start from a guided
+scaffold for two pieces --- a fixed-capacity thread-safe queue and a worker thread pool ---
+and extend the toolkit with benchmarks, a lock-free single-producer/single-consumer ring
+buffer, and a runner for many independent jobs with deterministic seeding, cancellation,
+thread pinning and a scaling report.
+
+This module comes first because concurrency is the steepest gap in a performance-minded
+C++ skillset, and later modules can use what you build: \texttt{minigemm} and
+\texttt{nbody} may compare your pool with OpenMP, and \texttt{minihttpd} may run on it.
+Nothing here depends on any previous module.
+
+\textbf{How the work is scaffolded.} The scaffold covers Level 1: the two headers, their
+behavior contracts, the 18 acceptance tests, the build presets and the design-decision
+prompts. Weeks 3--6 are intentionally \emph{not} scaffolded. You choose the file layout,
+design the benchmark harness, write the ring buffer and design \texttt{parfarm}; the
+module README lists what is expected.
+
+\section{What you deliver}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Expected form} \\
+\midrule
+\texttt{BoundedQueue<T>} & Implemented in \texttt{include/workpool/bounded\_queue.hpp}; the queue acceptance tests are the judge. \\
+\texttt{ThreadPool} & Implemented in \texttt{include/workpool/thread\_pool.hpp}; the pool acceptance tests are the judge. \\
+Correctness \& tooling & All four presets green, zero warnings, stress run clean, no test edited without a recorded reason. \\
+Benchmark suite & Week 3: submit overhead vs task size, throughput vs thread count, a false-sharing experiment; reproducible numbers with spread and a \texttt{perf} note. \\
+\texttt{SpscRingBuffer<T>} & Week 4: a lock-free SPSC ring with acquire/release reasoning, stress test, and a head-to-head benchmark against the mutex queue. \\
+\texttt{parfarm} & Weeks 5--6: N independent jobs with deterministic per-job results, cancellation, pinning, \texttt{parallel\_for}/reduction, and a scaling table against the 16-process baseline. \\
+Design record & \texttt{docs/decisions.md}: synchronization choice, close semantics, task representation, shutdown order, exception path, benchmark methodology. \\
+README & Final write-up: design summary, benchmark and scaling tables, known limitations. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Requirements}
+
+\begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
+\item \textbf{\texttt{BoundedQueue<T>} semantics.}
+  \begin{itemize}
+  \item Capacity $\ge 1$; constructing with $0$ throws \texttt{std::invalid\_argument}.
+  \item \texttt{push(T)} blocks while full; returns \texttt{false} if the queue is closed (including when closed while waiting) and enqueues nothing; otherwise stores the value and returns \texttt{true}.
+  \item \texttt{try\_push(T)} never blocks; returns \texttt{false} if full or closed.
+  \item \texttt{pop()} blocks while empty and not closed; returns the oldest value (FIFO); returns \texttt{std::nullopt} if empty and closed.
+  \item \texttt{try\_pop()} never blocks; returns \texttt{std::nullopt} only when empty (a closed but non-empty queue still drains).
+  \item \texttt{close()} is idempotent, wakes every blocked \texttt{push} and \texttt{pop}, and preserves already queued items until popped.
+  \item \texttt{size()}, \texttt{capacity()} and \texttt{closed()} are safe from any thread. Move-only element types must work. Arbitrary producer/consumer counts must be safe.
+  \end{itemize}
+\item \textbf{\texttt{ThreadPool} semantics.}
+  \begin{itemize}
+  \item Workers $\ge 1$; $0$ throws \texttt{std::invalid\_argument}. \texttt{worker\_count()} reports the configured count.
+  \item \texttt{submit(f, args...)} schedules the call and returns \texttt{std::future<R>}; move-only callables and move-only arguments must work; exceptions are captured and rethrown by \texttt{future::get()}.
+  \item \texttt{shutdown()} stops accepting new work, drains queued tasks, joins workers, and is idempotent. After it returns, \texttt{submit} throws \texttt{std::runtime\_error}.
+  \item The destructor performs shutdown; it drains queued work, joins workers and must not throw.
+  \item Tasks must actually run in parallel (the barrier test checks this).
+  \end{itemize}
+\item \textbf{Correctness and tooling.}
+  \begin{itemize}
+  \item The supplied tests compile unchanged and pass in \texttt{debug}, \texttt{release}, \texttt{asan} and \texttt{tsan}.
+  \item Zero compiler warnings under the provided flags. 100 consecutive stress runs pass.
+  \item No sleeps to paper over races, no skipped tests, no warning suppressions.
+  \end{itemize}
+\item \textbf{Benchmarks (week 3).} Build a reproducible harness for: submit overhead versus task size; throughput versus worker count (1, 2, 4, 8, 16); and a false-sharing experiment (padded versus unpadded per-thread counters). Report warmup, repetitions, median and spread; pin threads; note frequency effects; support observations with \texttt{perf} counters.
+\item \textbf{\texttt{SpscRingBuffer<T>} (week 4).} Fixed capacity, power-of-two masking, one producer and one consumer, atomics with acquire/release; same test rigor (ordering, full/empty, \texttt{TSan}, $\ge 10$M items stress) and a benchmark against \texttt{BoundedQueue} for one producer and one consumer.
+\item \textbf{\texttt{parfarm} (weeks 5--6).} Run N independent jobs with: deterministic results derived from a master seed regardless of thread count; cancellation via \texttt{std::stop\_token}; per-job results; pinning across the two CCDs; \texttt{parallel\_for} and reduction both on your pool and with OpenMP; a scaling report comparing your in-process runner with the 16-process baseline.
+\item \textbf{Design record and documentation.} \texttt{docs/decisions.md} answers the prompts; the README carries design decisions, benchmark tables, scaling results and known limitations.
+\item \textbf{Constraints.} C++20; standard library only for the library itself; Catch2 for tests; OpenMP allowed in the comparison phase; x86-64 Linux (AVX-512 not required); no undefined behaviour left behind.
+\end{enumerate}
+
+\section{Milestones}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries\footnotesize}p{0.10\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Goal} & \textbf{Checkpoint} \\
+\midrule
+1 & \texttt{BoundedQueue<T>} & Queue tests green in \texttt{debug}; capacity, FIFO, close, blocked wakeups and move-only covered. \\
+2 & \texttt{ThreadPool} & All 18 tests green in \texttt{debug}; clean in \texttt{asan} and \texttt{tsan}; 100 stress runs pass. \\
+3 & Benchmarks & Harness plus three experiments; reproducible tables with spread; \texttt{perf} attribution. \\
+4 & \texttt{SpscRingBuffer<T>} & Ring tests green, TSan clean, 10M-item stress, head-to-head benchmark. \\
+5--6 & \texttt{parfarm} + report & Deterministic multi-job runner, cancellation, pinning, OpenMP comparison, scaling table, README and CI. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Acceptance criteria}
+
+\begin{donebox}
+All four presets are green with zero warnings; stress runs are clean; the benchmark numbers are reproducible and explainable; the ring buffer is TSan-clean; \texttt{parfarm} returns identical per-job results for the same master seed at any thread count; and you can explain, without notes, why a blocked \texttt{push} returns \texttt{false} on close, how the destructor orders shutdown, and why the ring buffer's memory ordering is sound.
+\end{donebox}
+
+\begin{checklist}
+\item All 18 acceptance tests pass in \texttt{debug}, \texttt{release}, \texttt{asan} and \texttt{tsan}; zero warnings.
+\item 100 consecutive stress runs pass; sanitizers report no races, leaks or UB.
+\item Queue: capacity 0 rejected; FIFO; \texttt{try\_*} non-blocking; close wakes both waiters and drains queued items; move-only elements work; MPMC stress count and sum exact.
+\item Pool: results and argument forwarding; move-only callable and argument; exception propagation and reuse after a throwing task; shutdown drains and is idempotent; submit-after-shutdown throws; destructor drains; parallelism barrier passes.
+\item Benchmarks: submit overhead vs task size, throughput vs threads, false-sharing measurement; warmup and repetitions; median and spread reported.
+\item Ring buffer: ordering and acquire/release argument written down; 10M-item stress; TSan clean; benchmark versus the mutex queue.
+\item \texttt{parfarm}: same master seed gives identical per-job results at different thread counts; cancellation is observed; scaling table against the 16-process baseline.
+\item \texttt{docs/decisions.md} is complete; README documents results and limitations; tests were not changed, or every change is justified in writing.
+\end{checklist}
+
+\section{Skills index --- before you start}
+
+The concurrency part is self-contained: \textbf{no prior thread experience is required} --- CONC-1 is taught here. The
+assignment does assume the C++ and tooling skills below. Node IDs refer to the skill tree
+(\texttt{roadmap/cpp-skill-tree.md}).
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\footnotesize}l >{\raggedright\arraybackslash}X >{\sffamily\footnotesize}l@{}}
+\toprule
+\textsf{\footnotesize Node} & \textsf{\footnotesize Skill} & \textsf{\footnotesize Needed} \\
+\midrule
+CORE-1 & Toolchain, build \& git --- configure, build, test, commit & \req \\
+CORE-2 & Language core \& STL --- classes, references, \texttt{std::optional}, containers, lambdas & \req \\
+CORE-4 & RAII \& ownership --- destructors, Rule of Zero/Five, resource lifetime & \req \\
+CORE-5 & Moves \& value categories --- \texttt{std::move}, rvalue references, moved-from state & \req \\
+CORE-6 & Templates \& concepts --- member templates, variadic arguments, forwarding & \req \\
+\midrule
+CORE-3 & Compilation model --- headers, ODR, why templates live in headers & \help \\
+CORE-7 & Errors \& contracts --- exceptions vs error codes, invariants & \help \\
+TOOL-1 & Debugging --- gdb/lldb, breakpoints, thread backtraces & \help \\
+TOOL-2 & Sanitizers \& UB --- ASan, UBSan and TSan workflow & \help \\
+TOOL-3 & Unit testing --- reading Catch2 failures and testable contracts & \help \\
+TOOL-7 & Git \& repo hygiene --- small commits, ignoring build output & \help \\
+MACH-1 & Memory hierarchy \& layout --- cache lines and false sharing & \help \\
+MACH-4 & Profiling \& measurement --- \texttt{perf}, pinning, variance & \help \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Self-check}
+
+\begin{checklist}
+\item I can write a class whose destructor releases a resource, and explain the Rule of Zero/Five. (CORE-4)
+\item I can explain what \texttt{std::move} does and why a moved-from object must remain valid. (CORE-5)
+\item I can read a function or class template and say what a parameter pack is. (CORE-6)
+\item I can configure a CMake preset, build, and run CTest from the terminal. (CORE-1)
+\item I can read a failing test and point to the contract it checks. (TOOL-3)
+\item I know what a data race is, even if I have not written threads yet.
+\end{checklist}
+
+If several boxes are unticked, spend a day on CORE-4/5/6 before starting; the headers and
+tests will re-teach what matters as you go.
+
+\subsection*{What you will learn and earn}
+
+\textbf{Level 1 (weeks 1--2):} CORE-4, CORE-5, CORE-6, CORE-7; CONC-1, CONC-2, CONC-3, CONC-4; TOOL-2, TOOL-3.\\
+\textbf{Full module:} CONC-5, CONC-6, CONC-7, CONC-8; TOOL-4, TOOL-5, TOOL-6, TOOL-9; CORE-8; MACH-6.
+
+\section{Rules, hints \& submission}
+
+\begin{rulebox}
+\begin{itemize}
+\item Write the implementation yourself. Use documentation and API references freely; do not copy a finished implementation. Use an assistant as a reviewer once the tests pass, not as the author.
+\item The tests are the specification: keep them unchanged. If a test over-constrains an internal choice, record the change and the reason in \texttt{docs/decisions.md}.
+\item Keep the public signatures declared in the headers --- the test suite compiles against them.
+\item No sleeps to hide races, no skipped tests, no warning suppressions, no \texttt{-Ofast} tricks to pass benchmarks.
+\item Run all four presets before calling anything done. A failure that appears only in \texttt{release} or only occasionally is a bug.
+\item Commit in small steps. Do not commit \texttt{build/} or editor droppings.
+\end{itemize}
+\end{rulebox}
+
+\textbf{Hints (not solutions).}
+\begin{itemize}
+\item Condition variables: always wait in a predicate loop; \texttt{close()} must notify all waiters on both predicates.
+\item Shutdown: decide what stops new work, what drains the queue, and in what order members are destroyed. Write the order down before coding.
+\item A task must be able to hold a move-only callable. Decide the representation before writing \texttt{submit}.
+\item In tests, \texttt{std::async} with \texttt{wait\_for} is how you prove that a call blocks without hanging the test.
+\item Benchmarks: warm up, repeat, report median and spread, pin the thread; check whether frequency changes explain a delta.
+\item When TSan fires, read both conflict stacks and the line in the header which the two threads share; the fix is a predicate or a lock scope, not a sleep.
+\end{itemize}
+
+\textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
+commit \texttt{module-01}. The accepted state is: the four presets green, stress clean,
+\texttt{docs/decisions.md} and the README complete, and a commit history that shows how
+you got there.
+
+\end{document}

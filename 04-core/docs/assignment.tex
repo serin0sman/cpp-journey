@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper]{article}
+\input{../../docs/tex/assignment-style.tex}
+
+\definecolor{accent}{HTML}{1D4ED8}
+\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 04 --- Core}
+\renewcommand{\journeyright}{Assignment 04}
+\hypersetup{pdftitle={Assignment 04 --- Core: quantity},pdfauthor={C++ Journey}}
+
+\begin{document}
+
+\assignmentheader
+  {C++ Journey \textperiodcentered\ Assignment 04}
+  {quantity: units that refuse to compile}
+  {Module 04 \textperiodcentered\ CORE \textperiodcentered\ capstone: \texttt{quantity}}
+  {Scaffold level 4 (free design) \textperiodcentered\ Estimated effort 3--4 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
+
+\glance
+  {04 \textperiodcentered\ CORE}
+  {\texttt{quantity} --- compile-time SI units and dimensional analysis}
+  {Level 4 (free): the driving question, scope, file budget and definition of done. You design the API, the architecture, the tests and the error messages.}
+  {3--4 weeks}
+  {A small units library: dimension algebra, units and literals, a quantity type, a unit parser with a defined error policy, compile-fail tests, a consumer example, an installed CMake package, and a README about error-message design}
+
+\begin{questionbox}
+Can I make physical units part of the type system --- so \texttt{3.0\_m / 2.0\_s} is a velocity, adding a length to it is a compile error with a readable message, and valid code pays zero runtime cost?
+\end{questionbox}
+
+\section{The brief}
+
+Unit mistakes are a silent class of scientific bugs: a length added to a time, a factor of
+$10^{3}$ lost in a conversion, a formula that is dimensionally wrong but numerically harmless
+enough to survive review. The compiler can catch this entire class of mistake if units are
+part of the type, not part of a comment.
+
+In this assignment you design and build a small library of physical quantities. A value carries
+a dimension, so arithmetic is checked at compile time: dividing a length by a time yields a
+velocity; adding a length fails to compile with a message a human can act on. Runtime work
+stays at zero: dimensions disappear into types, and the generated code is the same arithmetic
+you would have written by hand. A parser lets you construct values from text such as
+\texttt{9.81 m/s\^{}2}, with an error policy of your choosing.
+
+This is the API-design capstone. Unlike the first three modules, nothing is scaffolded beyond
+the question and the acceptance criteria: the type design, the error vocabulary, the module
+boundaries, the tests (including compile-fail tests), the packaging and the documentation are
+all yours. The scope is intentionally small: this is a craft project about doing a few things
+cleanly, not a competitor to an industrial units library.
+
+\section{What you deliver}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Expected form} \\
+\midrule
+Dimension algebra & Compile-time dimensions with integer exponents and a scale factor (e.g.\ \texttt{std::ratio}); composition under multiplication, division and integer powers. \\
+Quantity type & A value type carrying a dimension; arithmetic, comparisons and explicit conversions; no implicit lossy conversions; zero runtime dimension bookkeeping. \\
+Units \& literals & About 20 SI units and at least 8 derived dimensions; user-defined literals such as \texttt{\_m}, \texttt{\_s}, \texttt{\_kg}; clean spelling of derived units. \\
+Parser & \texttt{parse\_quantity("9.81 m/s\^{}2")} (or equivalent) with a defined error policy: \texttt{std::expected}, exceptions, or an explicit result type. Malformed and unknown units are reported clearly. \\
+Compile-fail tests & Tests that verify that incompatible operations fail to compile, and (better) that the diagnostic is legible; for example via \texttt{static\_assert} checks in a dedicated target or a scripted \texttt{try\_compile}. \\
+Consumer example & A small program that computes a real formula in SI units (e.g.\ Hubble time or cosmic matter density), using the installed package. \\
+CMake package & An exported target that a consumer project can find and link; internal components separated into at least three targets (e.g.\ dimensions, units, IO+parse). \\
+Error-message documentation & README shows two example diagnostics and explains how a user should read and fix them. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Requirements}
+
+\begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
+\item \textbf{Dimension algebra.} Dimensions are types. Support integer exponents (positive, negative, zero), multiplication, division and integer power. A scale factor may use \texttt{std::ratio} (or an equivalent compile-time representation). ``Integer powers only'' is a deliberate scope limit; no runtime dimension system.
+\item \textbf{The quantity type.} A quantity stores a value and a dimension. Support addition and subtraction only between compatible dimensions; multiplication and division produce the composed dimension; comparisons only between compatible dimensions. Conversions between units of the same dimension are explicit and lossless in meaning; implicit conversions that lose information must not compile.
+\item \textbf{Readable compile-time diagnostics.} Incompatible operations fail at compile time. The failure must be understandable in terms of the units involved (``cannot add \texttt{Length} and \texttt{Time}''), not merely a deep template trace. Concepts, constraints and \texttt{static\_assert} are all fair game; the error wording is part of the deliverable.
+\item \textbf{Units and literals.} Provide about 20 SI units and at least 8 derived dimensions. Units cover prefixes where useful; literals cover the common base quantities. The library should make \texttt{10.0\_m / 2.0\_s} readable and \texttt{10.0\_m + 2.0\_s} impossible.
+\item \textbf{Parsing.} Accept numeric values followed by a unit expression (multiplication, division, integer exponents). The grammar and rejection rules are yours, but must be documented. The error policy is explicit and consistent: an unknown unit, a malformed exponent, or a dimension that does not match the expected type must produce an actionable result, never silently coerce.
+\item \textbf{Zero runtime cost.} Arithmetic on quantities must compile to the same instructions as arithmetic on the underlying scalar; no runtime tag or lookup. \texttt{constexpr} should work where it reasonably can. A quick assembly or benchmark check in the README is welcome, not required.
+\item \textbf{Architecture and packaging.} Keep the library small and layered: dimensions, units, quantity, parse/IO. Build it as at least three internal targets and export one consumer-facing target with install rules. A consumer project outside the repository must build against the installed package.
+\item \textbf{Tests.} At least 90\% line coverage of the code you write; unit tests for algebra, conversions, literals and arithmetic; round-trip conversion tests within tolerance; compile-fail tests; negative parser tests; a consumer test. Sanitizers and warnings clean.
+\item \textbf{Constraints.} C++20; standard library only; integer powers only; no runtime dimension system; roughly 3--5 headers plus an optional \texttt{parse.cpp}; keep it small.
+\end{enumerate}
+
+\section{Milestones}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries\footnotesize}p{0.10\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Goal} & \textbf{Checkpoint} \\
+\midrule
+1 & Dimension algebra and quantity core & Type-level dimensions compose; quantity arithmetic and constraints work; unit tests for algebra. \\
+2 & Units, literals, conversions & About 20 units and the derived set; literals; explicit conversions; conversion round-trips tested. \\
+3 & Parser and error policy & Parser handles numbers, units, products, quotients and integer powers; malformed inputs produce actionable errors; compile-fail tests in place. \\
+4 & Package, consumer, docs & Exported CMake package; external consumer builds; README with error-message walkthrough; final tests and cleanup. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Acceptance criteria}
+
+\begin{donebox}
+The library is small and coherent, the API is documented, at least 90\% of the written code is covered by tests, compile-fail tests pass, conversions round-trip within tolerance, a consumer project builds against the installed package, and the README shows two real compiler/parser diagnostics with an explanation of how to read them.
+\end{donebox}
+
+\begin{checklist}
+\item Incompatible addition/subtraction/comparison fails to compile; the diagnostic names the units involved.
+\item Multiplying/dividing quantities yields the correct dimension; integer powers compose correctly.
+\item Around 20 SI units, at least 8 derived dimensions, and the literals are available and tested.
+\item Explicit conversions work and round-trip within tolerance; implicit lossy conversions are rejected.
+\item Parser handles valid unit expressions and rejects malformed or unknown units with an actionable message; the error policy is documented and tested.
+\item Compile-fail tests check both failure and (where practical) message quality.
+\item A consumer project outside the repository builds against the installed CMake package.
+\item 90\%+ coverage; sanitizers and warnings clean; README explains two example diagnostics and how to read them.
+\end{checklist}
+
+\section{Skills index --- before you start}
+
+This is the C++-craft capstone: templates, concepts, value semantics, error design, API design
+and packaging. It assumes you are comfortable with the core language and have used templates
+before. Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\footnotesize}l >{\raggedright\arraybackslash}X >{\sffamily\footnotesize}l@{}}
+\toprule
+\textsf{\footnotesize Node} & \textsf{\footnotesize Skill} & \textsf{\footnotesize Needed} \\
+\midrule
+CORE-1 & Toolchain, build \& git --- build, test, install, commit & \req \\
+CORE-2 & Language core \& STL --- classes, references, overloads, \texttt{std::optional} & \req \\
+CORE-4 & RAII \& ownership --- value semantics, Rule of Zero/Five & \req \\
+CORE-5 & Moves \& value categories --- so quantities stay cheap to pass around & \req \\
+CORE-6 & Templates \& concepts --- type-level algebra, constraints, \texttt{static\_assert} & \req \\
+CORE-7 & Errors \& contracts --- choosing between \texttt{expected}, exceptions and results & \req \\
+--- & \textit{Physics/maths} --- SI units, dimensional analysis, floating point & \req \\
+\midrule
+CORE-3 & Compilation model & \help \\
+CORE-8 & Library \& API design & \help \\
+DOM-1 & Numerical methods \& floating point & \help \\
+TOOL-3 & Unit testing & \help \\
+TOOL-5 & Static analysis \& style & \help \\
+TOOL-6 & CI \& release & \help \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Self-check}
+
+\begin{checklist}
+\item I can write a class or function template and a \texttt{static\_assert}, and read the resulting compiler error.
+\item I can write a concept or constraint (or learn it quickly) and explain why it produces a better diagnostic.
+\item I can explain value semantics: copying, moving, and why a quantity should be cheap to pass by value or reference.
+\item I can choose between exceptions and a result type, and justify the choice in terms of the caller's needs.
+\item I can convert a physical formula into SI units and check its dimensions by hand.
+\item I can build and install a CMake library target and consume it from another project (or will learn in this module).
+\end{checklist}
+
+\subsection*{What you will learn and earn}
+
+CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9; TOOL-3, TOOL-5, TOOL-6; reinforces DOM-1.
+
+\section{Rules, hints \& submission}
+
+\begin{rulebox}
+\begin{itemize}
+\item Design the API before the implementation. Write the usage you want to see in the README first; then make it compile.
+\item No scaffold means no excuses for scope creep. Integer powers, a fixed small unit set, and no runtime dimension system are features.
+\item The error message is a deliverable. Treat a confusing template diagnostic as a bug.
+\item Compile-fail tests must be real tests, run automatically; a comment saying ``this should not compile'' is not a test.
+\item Keep the public surface small; do not leak internal dimension representations unless they are part of the API.
+\item Commit in small steps; CI green; no build output in git.
+\end{itemize}
+\end{rulebox}
+
+\textbf{Hints (not solutions).}
+\begin{itemize}
+\item A dimension can be represented as a type-level list or tuple of exponents keyed by base dimensions; \texttt{std::ratio} gives you integer scaling with overflow checking at compile time.
+\item Concepts are for readable constraints (``quantity with a length dimension''), while \texttt{static\_assert} can improve the message inside a failing function. Combine them.
+\item For the parser, write the grammar down before coding: number, unit atom, product, quotient, integer exponent. Decide how whitespace and invalid characters are handled.
+\item Choose one error policy and apply it everywhere. If you return \texttt{std::expected}, make the error type informative (expected dimension vs parsed dimension, unknown unit name, position).
+\item Keep the consumer example genuinely separate (its own CMake project). Installation and export bugs hide until another project tries to use the package.
+\item Compile-fail testing is easiest with small translation units asserted by a script or \texttt{try\_compile} in CMake; check the message contains the unit names.
+\end{itemize}
+
+\textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
+commit \texttt{module-04}. The accepted state is: tests (including compile-fail) pass, the
+consumer example builds against the installed package, and the README shows the diagnostics
+you are proud of.
+
+\end{document}

@@ -8,3 +8,11 @@ compile_commands.json
 
 # private planning repo, nested locally; never part of this repo
 roadmap/
+
+# LaTeX build intermediates
+*.aux
+*.log
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk

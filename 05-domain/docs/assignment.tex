@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\input{../../docs/tex/assignment-style.tex}
+
+\definecolor{accent}{HTML}{6D28D9}
+\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 05 --- Domain}
+\renewcommand{\journeyright}{Assignment 05}
+\hypersetup{pdftitle={Assignment 05 --- Domain: nbody},pdfauthor={C++ Journey}}
+
+\begin{document}
+
+\assignmentheader
+  {C++ Journey \textperiodcentered\ Assignment 05}
+  {nbody: a simulation you can trust}
+  {Module 05 \textperiodcentered\ DOMAIN \textperiodcentered\ capstone: \texttt{nbody}}
+  {Scaffold level 4 (free design) \textperiodcentered\ Estimated effort 4--5 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
+
+\glance
+  {05 \textperiodcentered\ DOMAIN}
+  {\texttt{nbody} --- a validated gravitational N-body integrator}
+  {Level 4 (free): the driving question, scope and definition of done. You design the model, integrator, I/O, tests, reproducibility and scaling study.}
+  {4--5 weeks}
+  {A validated N-body library and CLI; Kepler, conservation and convergence tests; reproducible runs from a manifest; OpenMP scaling and flop analysis; a short physics report}
+
+\begin{questionbox}
+Does my N-body code agree with physics I can check independently --- Kepler orbit, conservation laws, and the predicted convergence order --- before I make it fast?
+\end{questionbox}
+
+\section{The brief}
+
+A simulation is not trustworthy because it produces plausible numbers; it is trustworthy when
+it agrees with things you can check independently. For a gravitational N-body system there are
+several such checks: the analytic two-body orbit, conservation of energy, momentum and angular
+momentum, and the convergence order of the integrator (a second-order method should show energy
+drift scaling as $\Delta t^{2}$ and position error scaling accordingly). If the code passes
+those tests, you have earned the right to make it fast.
+
+In this assignment you build a small gravitational N-body code and validate it like a physics
+experiment before optimising anything. Then you parallelise it with OpenMP, measure the scaling
+across the machine's cores, and write a short report a physicist would find readable. The
+direct $O(N^{2})$ force calculation is the required core; a Barnes--Hut tree is an optional
+stretch only after the direct version is validated. A 2D heat/wave PDE solver may replace the
+project if you prefer, with the same validation-first standard.
+
+\textbf{What is scaffolded.} Level 4 is free: the question, the scope and the acceptance
+criteria are all you get. The particle model, integrator, diagnostics, I/O format, manifest
+format, test strategy and report structure are your design decisions.
+
+\section{What you deliver}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Expected form} \\
+\midrule
+Library + CLI & Particle state, force calculation, integrator and diagnostics as a small library; a command-line program that reads initial conditions, evolves, and writes trajectories/diagnostics. \\
+Integrator & Leapfrog/velocity-Verlet (second order). A fourth-order method is optional. Document the equations you solve and the units. \\
+Forces & Direct $O(N^{2})$ pairwise gravity with a documented softening policy. Barnes--Hut is optional stretch, only after the direct path is validated. \\
+Diagnostics & Kinetic and potential energy, total momentum, total angular momentum; values written per sample so they can be plotted. \\
+I/O and manifest & CSV or JSON initial conditions; trajectory output; a manifest (or equivalent) recording parameters, code version, seeds and command so a run can be reproduced. \\
+Validation tests & Two-body orbit against the analytic solution; energy-drift scaling $\sim \Delta t^{2}$; measured convergence order; conservation checks; edge cases (e.g.\ $N=0,1$). \\
+Scaling \& flops & OpenMP parallel force/integration; timing across 1--16 threads with pinning; approximate flop count and a short scaling discussion (including CCD effects). \\
+Report & A short physicist-style report: model, numerical method, validation results, convergence table, scaling table, limitations. \\
+README/CI & How to build/run; tests and CI green; deterministic reproduction instructions. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Requirements}
+
+\begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
+\item \textbf{Model and units.} Particles carry mass, position and velocity. State the gravitational constant and the unit system; keep units consistent throughout. Define a softening length if you use one, and say why.
+\item \textbf{Forces.} Direct $O(N^{2})$ pairwise interaction is required. Handle coincident particles without division by zero (softening or a documented policy). Optional Barnes--Hut must not replace the direct implementation until the direct version passes all validation tests.
+\item \textbf{Integrator.} Leapfrog/velocity-Verlet (second order) at minimum; document the update order. Support a configurable time step and number of steps. If you add a higher-order integrator, compare it against the second-order one.
+\item \textbf{Diagnostics.} Compute kinetic energy, potential energy, total energy, total momentum and total angular momentum from the state. The diagnostics must be tested against simple cases, not just printed.
+\item \textbf{Validation.} Tests must include: (a) the analytic two-body orbit; (b) energy drift scaling consistent with $\Delta t^{2}$; (c) measured convergence order from a convergence study; (d) conservation to the expected order. Record tolerances and the reasoning.
+\item \textbf{I/O, CLI and reproducibility.} The CLI reads initial conditions (CSV or JSON), takes integrator/time parameters, writes trajectories and diagnostics, and can write or read a manifest. Rerunning from the manifest reproduces the result. Use fixed seeds if any randomness is introduced.
+\item \textbf{Parallelism and scaling.} Parallelise the expensive loop with OpenMP. Measure 1--16 threads with thread pinning; report per-run time (median of repetitions) and scaling; note where threads land (two CCDs) and whether that shows up. Report the measured flop rate against a simple estimate.
+\item \textbf{Tests and tooling.} Unit and validation tests are automated (Catch2 or equivalent); sanitizers and warnings clean; clang-tidy clean; CI runs the tests (fast subset; keep the convergence study out of default CI if slow, but make it a scripted target).
+\item \textbf{Report and constraints.} A short report (PDF or Markdown) with the physics, validation tables, scaling table and honest limitations. C++20; standard library plus OpenMP; no external physics or linear-algebra libraries; validation before optimisation.
+\end{enumerate}
+
+\section{Milestones}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries\footnotesize}p{0.10\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Goal} & \textbf{Checkpoint} \\
+\midrule
+1 & State, direct forces, two-body test & Particles and forces implemented; analytic two-body orbit test passes; energy/momentum diagnostics computed. \\
+2 & Integrator, conservation, convergence & Leapfrog/Verlet with $\Delta t^{2}$ drift; convergence study scripted; conservation checks pass with stated tolerances. \\
+3 & CLI, I/O, manifest, reproducibility & Initial conditions read; trajectories/diagnostics written; manifest round-trip reproduces a run; tests cover I/O and edges. \\
+4 & OpenMP, scaling, flop analysis & Parallel version correct; 1--16 thread scaling table with pinning; flop estimate and discussion. \\
+5 & Report, CI, polish & Short report written; CI green; README; tidy-up and review. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Acceptance criteria}
+
+\begin{donebox}
+The measured convergence order matches theory within tolerance; energy drift scales as expected; momentum and angular momentum behave as predicted; a run is reproducible from its manifest; the scaling table on 1--16 cores is measured and explained; tests and CI are green; and the report is readable by a physicist.
+\end{donebox}
+
+\begin{checklist}
+\item Analytic two-body orbit test passes; diagnostics agree with the analytic solution.
+\item Measured convergence order matches the integrator order; energy drift scales $\sim \Delta t^{2}$ (or the documented order).
+\item Conservation behaviour is measured and explained, not merely asserted.
+\item Edge cases ($N=0$, $N=1$, coincident particles) are handled without NaN/hang.
+\item A run is reproducible from its manifest; outputs are deterministic for fixed inputs.
+\item OpenMP parallel version passes the same validation; scaling table 1--16 threads with pinning; CCD/frequency effects noted.
+\item Flop estimate and measured rate are reported; the report states limitations honestly.
+\item Sanitizers, warnings and clang-tidy clean; CI green; README complete.
+\end{checklist}
+
+\section{Skills index --- before you start}
+
+This is the domain capstone: it combines numerical methods, scientific validation, reproducibility
+and parallel scaling. It is also a second chance to use the concurrency patterns from Module 01 in
+a scientific setting. Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\footnotesize}l >{\raggedright\arraybackslash}X >{\sffamily\footnotesize}l@{}}
+\toprule
+\textsf{\footnotesize Node} & \textsf{\footnotesize Skill} & \textsf{\footnotesize Needed} \\
+\midrule
+CORE-1 & Toolchain, build \& git & \req \\
+CORE-2 & Language core \& STL --- containers, file I/O, numerics & \req \\
+CORE-4 & RAII \& ownership & \req \\
+CORE-5 & Moves \& value categories & \req \\
+CORE-7 & Errors \& contracts & \req \\
+DOM-1 & Numerical methods \& floating point --- ODE stepping, error, stability & \req \\
+DOM-3 & Statistical error analysis --- convergence and error behavior & \req \\
+DOM-4 & Data pipelines \& formats --- CSV/JSON I/O, outputs & \req \\
+DOM-5 & Research reproducibility --- seeds, manifests, provenance & \req \\
+DOM-6 & Scientific writing \& docs --- a report a physicist can read & \req \\
+--- & \textit{Physics/maths} --- Newtonian gravity, two-body orbit, ODEs, energy & \req \\
+\midrule
+CORE-8 & Library \& API design & \help \\
+MACH-4 & Profiling \& measurement & \help \\
+MACH-6 & Benchmark engineering & \help \\
+MACH-7 & Roofline \& modeling & \help \\
+TOOL-3 & Unit testing & \help \\
+CONC-1 & Threads \& lifecycle & \help \\
+CONC-2 & Synchronization primitives & \help \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Self-check}
+
+\begin{checklist}
+\item I can write down Newton's law for an $N$-body system and derive the two-body orbit's energy and period.
+\item I can explain what energy drift is and how the time step affects it for a symplectic integrator.
+\item I can explain what ``convergence order'' means and how a convergence study measures it.
+\item I can structure a reproducible run (parameters, version, input, seed, command) so another person can repeat it.
+\item I can write tests against analytic solutions, not just smoke tests.
+\item I can use OpenMP on a loop and explain the difference between a data race and a reduction.
+\end{checklist}
+
+\subsection*{What you will learn and earn}
+
+DOM-3, DOM-4, DOM-5, DOM-6, DOM-7, DOM-8; CONC-6, CONC-8; MACH-4, MACH-6, MACH-7; TOOL-3, TOOL-4, TOOL-6.
+
+\section{Rules, hints \& submission}
+
+\begin{rulebox}
+\begin{itemize}
+\item Validate before you optimise. A fast wrong integrator is a regression in physics, not progress.
+\item Every claim needs a diagnostic: ``energy is conserved'' means a measured drift and its scaling, not an assertion.
+\item Report honest scaling. Include bad numbers, thread placement and frequency effects; an unexplained curve is an unfinished result.
+\item Do not hide NaN or large errors with clamps; handle the physical edge cases explicitly and test them.
+\item Write the report for a physicist who did not write the code: model, method, validation, scaling, limitations.
+\item Commit in small steps; keep CI green; no build output in git.
+\end{itemize}
+\end{rulebox}
+
+\textbf{Hints (not solutions).}
+\begin{itemize}
+\item Softening makes coincident-particle forces finite; state the softening length and show it does not affect the two-body test at the tolerance you claim.
+\item Choose the leapfrog/velocity-Verlet form whose energy drift is bounded; test it on a circular or eccentric two-body orbit with a range of $\Delta t$.
+\item For the convergence study, use the same initial conditions and final time across $\Delta t$; report both position/energy error and the fitted order.
+\item The direct $O(N^{2})$ loop parallelises cleanly with OpenMP; keep the force accumulation deterministic and document the reduction strategy.
+\item Pin threads for scaling and try to run on both CCDs; if the scaling curve bends, check where the threads are and whether frequency changed.
+\item Keep the default test suite fast; put the long convergence and scaling studies behind scripted targets so CI stays useful.
+\end{itemize}
+
+\textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
+commit \texttt{module-05}. The accepted state is: validation tests and CI green, a run reproduced
+from its manifest, the scaling table measured, and the report readable.
+
+\end{document}

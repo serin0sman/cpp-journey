@@ -19,6 +19,20 @@ The folders are numbered in that order, so the active module is always `01-…` 
 | 5 | [`05-domain/`](05-domain/README.md) | `nbody` | validated N-body integrator | not started |
 | — | [`06-side/`](06-side/README.md) | `minihttpd` (optional) | sockets + parser + pool | not started |
 
+## Assignments
+
+Each module has a written assignment sheet (LaTeX source → PDF) in its `docs/` folder: brief, deliverables, requirements, milestones, acceptance criteria and a skills index of what to know before starting.
+
+- **[Skills index & prerequisite map](docs/skills-index.pdf)** — read this first: the route, required/helpful skills per module, and the full node index
+- [01 · Concurrency — `workpool` + `parfarm`](01-concurrency/docs/assignment.pdf)
+- [02 · Tools — `benchlab`](02-tools/docs/assignment.pdf)
+- [03 · Machine — `minigemm`](03-machine/docs/assignment.pdf)
+- [04 · Core — `quantity`](04-core/docs/assignment.pdf)
+- [05 · Domain — `nbody`](05-domain/docs/assignment.pdf)
+- [06 · Side — `minihttpd` (optional)](06-side/docs/assignment.pdf)
+
+The `.tex` sources and the shared style (`docs/tex/assignment-style.tex`) sit next to the PDFs; rebuild everything with `tools/build_docs.sh` (needs `pdflatex`).
+
 ## Per-module layout
 
 ```
@@ -28,10 +42,10 @@ The folders are numbered in that order, so the active module is always `01-…` 
 ├── src/                # implementation (.cpp) where needed
 ├── tests/              # acceptance tests (the autograder)
 ├── benchmarks/         # performance work
-└── docs/               # design decisions and notes
+└── docs/               # assignment.pdf (task sheet), decisions and notes
 ```
 
-Each module is a self-contained CMake project: build and test from inside the module folder. Scaffolding fades as you go — `concurrency` starts with a full scaffold (stubs + failing tests + presets); later modules get less until you design the API, architecture and tests yourself.
+Each module is a self-contained CMake project: build and test from inside the module folder. Scaffolding fades as you go — `01-concurrency` starts with a full scaffold (stubs + failing tests + presets); later modules get less until you design the API, architecture and tests yourself.
 
 ## Build and test the active module
 

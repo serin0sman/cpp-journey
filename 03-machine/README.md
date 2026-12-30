@@ -2,6 +2,8 @@
 
 *Capstone: cache-blocked, SIMD, threaded matrix multiply with a roofline story · scaffold level 3 (oracle + bench harness) · status: **not started***
 
+**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
+
 > **Driving question:** How close to this machine's peak GFLOP/s can I push my own matrix multiply, and can I account for every remaining factor with a roofline, benchmarks, and the generated assembly?
 
 ## Scope

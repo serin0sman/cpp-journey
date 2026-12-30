@@ -1,0 +1,196 @@
+\documentclass[11pt,a4paper]{article}
+\input{../../docs/tex/assignment-style.tex}
+
+\definecolor{accent}{HTML}{475569}
+\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 06 --- Side quests}
+\renewcommand{\journeyright}{Assignment 06}
+\hypersetup{pdftitle={Assignment 06 --- Side: minihttpd},pdfauthor={C++ Journey}}
+
+\begin{document}
+
+\assignmentheader
+  {C++ Journey \textperiodcentered\ Assignment 06}
+  {minihttpd: a small server from your own parts}
+  {Module 06 \textperiodcentered\ SIDE \textperiodcentered\ capstone: \texttt{minihttpd} (optional)}
+  {Scaffold level 4 (free design) \textperiodcentered\ Estimated effort 4--6 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
+
+\glance
+  {06 \textperiodcentered\ SIDE (optional)}
+  {\texttt{minihttpd} --- sockets, an HTTP parser, a pool and an optional allocator, assembled into one server}
+  {Level 4 (free): question and definition of done only. You design the protocol subset, the parser, the concurrency model and the benchmarking method.}
+  {4--6 weeks}
+  {A small HTTP/1.1 server for static files and a JSON \texttt{/health} endpoint; raw-socket and \texttt{curl} tests; parser fuzzing; concurrency stress; latency/throughput benchmark; README}
+
+\begin{questionbox}
+Can a small HTTP server built from my own parser, pool, and allocator survive malformed requests, concurrent clients, and fuzzing while staying fast?
+\end{questionbox}
+
+\section{The brief}
+
+A network server is the standard ``systems integration'' project: it takes bytes from a socket,
+decides what they mean, produces bytes back, and does all of that for many clients at once
+without falling over. Building a small HTTP/1.1 server yourself forces you to handle the parts
+that libraries usually hide: partial reads, request framing, header limits, keep-alive,
+malformed input, timeouts, and the difference between a thread-per-connection model and an
+event loop.
+
+The side-quest module is optional and intentionally detached from the main spine. You may
+build \texttt{minihttpd} as described here, or choose any other side-quest project (a JSON
+parser with fuzzing, an arena/slab allocator integrated with \texttt{std::pmr}, a tiny
+compiler and bytecode VM, an embedded/freestanding experiment, a data-oriented ECS, or a
+graphics/audio DSP project). The standard is the same: real input, hostile input, measured
+behaviour, written down.
+
+\textbf{What is scaffolded.} Nothing beyond this brief. You choose the supported HTTP subset,
+the request parser design, the configuration format, the concurrency model, the test client,
+the fuzz target and the benchmark method. Reusing pieces you built earlier --- the
+\texttt{workpool} thread pool, a JSON parser, an arena allocator --- is encouraged; each
+module may also stand alone.
+
+\section{What you deliver}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Expected form} \\
+\midrule
+Server & A CLI that listens on a configurable port/address, serves a configured root directory, and exposes a JSON \texttt{/health} endpoint. \\
+HTTP/1.1 parser & Incremental request parser: request line, headers, optional body; strict enough to reject malformed and oversized input. Limits and grammar documented. \\
+Responses & Correct status codes and headers for static files, \texttt{/health}, missing routes, malformed requests, oversize requests and internal errors. MIME types; no path traversal. \\
+Concurrency & Thread-per-connection first; optionally an \texttt{epoll} event loop or your \texttt{workpool}. Stress test with many concurrent clients; no races; bounded resources. \\
+Config & A small config (JSON or simple key/value) for port, root, thread count/limits; parsed strictly. \\
+Tests & Raw-socket tests plus \texttt{curl} scripts covering happy paths and malformed/hostile inputs; a sanitizer run; automated tests in CI. \\
+Fuzzing & A fuzz target for the HTTP parser (libFuzzer/AFL or an equivalent harness) with a small corpus; no crashes, leaks or unbounded growth. \\
+Benchmark & Reproducible requests/s and latency p50/p99 measurement (e.g.\ keep-alive load generator), with client/server environment and concurrency stated. \\
+README & Supported subset, limits, config, security notes, how to run tests/fuzzer/benchmark, known limitations. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Requirements}
+
+\begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
+\item \textbf{Listening and shutdown.} Bind to the configured address and port, accept connections, and shut down cleanly on a signal. Handle interrupted system calls and partial reads/writes. Set sensible socket options (e.g.\ address reuse).
+\item \textbf{Request parsing.} Parse the request line, headers (case-insensitive names, trimmed values), and body according to a documented subset of HTTP/1.1. Enforce limits on request-line length, header count/size, and body size. Reject malformed input with a 4xx response; never allocate unbounded memory for an untrusted length.
+\item \textbf{Routing and responses.} Serve files from the root with correct MIME types and Content-Length; respond to \texttt{/health} with JSON; return meaningful 400/404/405/413/431/500 responses. Prevent directory traversal and symlink escapes outside the root; do not leak internal paths in error bodies.
+\item \textbf{Concurrency model.} Start with thread-per-connection, using your own pool or a bounded worker set; an event loop (\texttt{epoll}) is an optional second stage. The server must survive slow or idle clients without unbounded threads/memory; define connection limits and idle timeouts. A concurrency stress test must run cleanly under TSan.
+\item \textbf{Configuration.} Parse a small config strictly; reject unknown/invalid values. Defaults must be safe (free port, loopback bind, conservative limits).
+\item \textbf{Tests.} Automated tests using raw sockets (or a small Python client) and \texttt{curl}: static file, 404, \texttt{/health}, keep-alive, malformed request line, oversized header, oversized body, traversal attempt, concurrent clients. Run under ASan/UBSan and TSan where applicable.
+\item \textbf{Fuzzing.} A fuzz target for the request parser fed with real and mutate-generated requests; a corpus of valid and malformed cases; no crashes or sanitizer findings for a sustained run. If a crash is found, fix it and add a regression input.
+\item \textbf{Benchmark.} Measure throughput and latency percentiles with a sustained client workload (keep-alive and concurrent connections); pin or isolate the measurement; report p50 and p99, not just the mean; state the client tool and environment.
+\item \textbf{Constraints.} C++20; POSIX sockets and the standard library (plus optional libFuzzer); no third-party HTTP server/parser library; reusing your own \texttt{workpool}/JSON/allocator code from earlier modules is allowed and encouraged.
+\end{enumerate}
+
+\section{Milestones}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries\footnotesize}p{0.10\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Goal} & \textbf{Checkpoint} \\
+\midrule
+1 & Listen, accept, one response & A socket accepts, reads a request, returns a minimal valid response; \texttt{curl} works; clean shutdown. \\
+2 & Parser and errors & Request line, headers, body, limits; 4xx on malformed/oversized; test cases for each; partial-read handling. \\
+3 & Files, \texttt{/health}, config & Static files with MIME types; traversal protection; JSON health endpoint; config parsing; tests. \\
+4 & Concurrency and timeouts & Thread pool/connection limit, idle timeouts; concurrent-client stress; TSan clean. \\
+5 & Fuzzing and hardening & Fuzz target + corpus; fix findings; sanitizer clean; regression inputs added. \\
+6 & Benchmark, README, CI & Reproducible throughput/p50/p99 benchmark; README; CI; polish. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Acceptance criteria}
+
+\begin{donebox}
+Files and \texttt{/health} are served correctly under malformed requests; the parser is fuzz-clean and bounded; the concurrency stress test is race-free; the benchmark is reproducible with p50/p99; and the README states the supported subset, limits and known limitations.
+\end{donebox}
+
+\begin{checklist}
+\item Static files, \texttt{/health}, 404, 400, 413/431 and keep-alive behave as documented.
+\item Malformed request line, headers, body-length and traversal attempts are rejected; limits enforced before allocation.
+\item Partial reads/writes and slow clients do not break framing; idle connections time out; shutdown is clean.
+\item Thread-per-connection (or event loop) survives concurrent clients; no data races under TSan; memory bounded.
+\item Fuzz target runs clean for a sustained period; any found crash has a regression input.
+\item Benchmark reports requests/s and p50/p99 under stated conditions; results are reproducible.
+\item Sanitizers, warnings and clang-tidy clean; CI green; README documents subset, limits, config and security notes.
+\end{checklist}
+
+\section{Skills index --- before you start}
+
+This is the systems-integration capstone and it is optional: take it for breadth, or pick
+another side quest. It assumes networking basics or a willingness to learn them alongside;
+the concurrency content from Module 01 is a real prerequisite. Node IDs refer to the skill
+tree (\texttt{roadmap/cpp-skill-tree.md}).
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\footnotesize}l >{\raggedright\arraybackslash}X >{\sffamily\footnotesize}l@{}}
+\toprule
+\textsf{\footnotesize Node} & \textsf{\footnotesize Skill} & \textsf{\footnotesize Needed} \\
+\midrule
+CORE-1 & Toolchain, build \& git & \req \\
+CORE-2 & Language core \& STL --- containers, strings, file I/O & \req \\
+CORE-4 & RAII \& ownership --- sockets and buffers closed on every path & \req \\
+CORE-7 & Errors \& contracts --- errno, errors, status codes & \req \\
+CONC-1 & Threads \& lifecycle --- connections, shutdown & \req \\
+CONC-2 & Synchronization primitives --- shared state, limits & \req \\
+CONC-4 & Queue + thread pool --- from Module 01, or a simple worker set & \req \\
+TOOL-3 & Unit testing & \req \\
+--- & \textit{Systems} --- TCP sockets, HTTP/1.1 basics, byte parsing & \req \\
+\midrule
+CORE-8 & Library \& API design & \help \\
+CONC-5 & Atomics \& memory model & \help \\
+CONC-9 & Async I/O --- event loop & \help \\
+TOOL-2 & Sanitizers \& UB & \help \\
+TOOL-4 & Fuzzing \& stress & \help \\
+MACH-4 & Profiling \& measurement & \help \\
+DOM-4 & Data pipelines \& formats --- JSON & \help \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Self-check}
+
+\begin{checklist}
+\item I can write a small TCP client/server and explain blocking \texttt{accept}, \texttt{read} and \texttt{write}.
+\item I can parse bytes incrementally and handle a request arriving in several \texttt{read} calls.
+\item I know why \texttt{Content-Length} and header limits must be enforced before allocating memory.
+\item I can explain the difference between thread-per-connection and an event loop, and the resource bounds of each.
+\item I can write a test that sends malformed input and assert on the response or the clean close.
+\item I can measure latency percentiles, not just an average.
+\end{checklist}
+
+\subsection*{What you will learn and earn}
+
+SIDE-1, SIDE-2 (and SIDE-3 if you use an arena); CONC-1, CONC-2, CONC-4; TOOL-4, TOOL-6.
+
+\section{Rules, hints \& submission}
+
+\begin{rulebox}
+\begin{itemize}
+\item Never trust the client: enforce every limit before allocating; reject malformed input cleanly.
+\item No third-party HTTP server/parser library inside the server. Reusing your own earlier modules is allowed.
+\item A crash found by fuzzing is fixed with a regression input, not with a comment.
+\item Benchmark honestly: state the client, concurrency, hardware, and report distribution tails. A single mean latency is not a result.
+\item Keep files and sockets RAII-owned; check every system call; distinguish ``temporary'' errors from fatal ones.
+\item Commit in small steps; CI green; no build output in git.
+\end{itemize}
+\end{rulebox}
+
+\textbf{Hints (not solutions).}
+\begin{itemize}
+\item Write the parser as an explicit state machine over a byte buffer; do not assume one read equals one request. Deciding ``incomplete versus invalid'' early makes the whole server simpler.
+\item Read the header with a size cap; check \texttt{Content-Length} against a limit before reading the body; reject negative or absurd values.
+\item For path handling, canonicalise or resolve the target before opening; reject paths escaping the root. Do not concatenate strings blindly.
+\item Thread-per-connection is fine for a first version: a bounded connection count, an idle timeout and a thread pool are usually enough to show clean concurrency.
+\item Build the fuzz corpus from your own tests (one input per test case) and run the fuzzer with sanitizers.
+\item For benchmarking, use a client that can keep connections alive and report percentiles; pin the server or note where it runs; separate the client's CPU load from the server's.
+\end{itemize}
+
+\textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
+commit \texttt{module-06}. The accepted state is: tests and fuzzing clean, benchmark recorded,
+README and security notes complete. This module is optional; a different side-quest project
+with the same standard of evidence is equally acceptable.
+
+\end{document}

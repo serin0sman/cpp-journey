@@ -2,6 +2,8 @@
 
 *Capstone: sockets + parser + concurrency integration · scaffold level 4 (free design) · optional · status: **not started***
 
+**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
+
 > **Driving question:** Can a small HTTP server built from my own parser, pool, and allocator survive malformed requests, concurrent clients, and fuzzing while staying fast?
 
 ## Scope

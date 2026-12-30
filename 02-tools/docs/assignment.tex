@@ -1,0 +1,188 @@
+\documentclass[11pt,a4paper]{article}
+\input{../../docs/tex/assignment-style.tex}
+
+\definecolor{accent}{HTML}{0E7490}
+\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 02 --- Tools}
+\renewcommand{\journeyright}{Assignment 02}
+\hypersetup{pdftitle={Assignment 02 --- Tools: benchlab},pdfauthor={C++ Journey}}
+
+\begin{document}
+
+\assignmentheader
+  {C++ Journey \textperiodcentered\ Assignment 02}
+  {benchlab: make performance claims testable}
+  {Module 02 \textperiodcentered\ TOOLS \textperiodcentered\ capstone: \texttt{benchlab}}
+  {Scaffold level 2 (spec'd) \textperiodcentered\ Estimated effort 3--4 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
+
+\glance
+  {02 \textperiodcentered\ TOOLS}
+  {\texttt{benchlab} --- benchmark runner and statistical regression detector}
+  {Level 2: driving question, CLI/output schema, statistics and regression acceptance tests, empty repo. No implementation skeleton: you design the internals.}
+  {3--4 weeks}
+  {A working CLI, runner, statistics and baseline gate; JSON and Markdown reports; unit tests and a fuzz target; CI; README with an honest comparison to \texttt{hyperfine} and Google Benchmark}
+
+\begin{questionbox}
+Can one command decide, with a stated confidence, whether a code change is a real performance regression rather than noise --- and gate CI on that answer?
+\end{questionbox}
+
+\section{The brief}
+
+A single benchmark run is an anecdote. CPUs boost, heat up, schedule other work, and vary their
+frequency; the same binary can produce numbers 5--10\% apart between runs. If you decide
+``faster'' or ``slower'' from one run, you are mostly measuring noise. You have felt this
+already: the reliable way to judge a performance change is to run both versions several
+times, look at the distribution, and ask whether the difference is larger than the noise.
+
+In this assignment you build the tool that does that for you. \texttt{benchlab} runs a set of
+benchmark cases, measures them under controlled conditions, compares a candidate against a
+stored baseline, and returns a defensible verdict: \emph{this is a real regression}, \emph{this
+is noise}, or \emph{no meaningful change}. It exits non-zero when a real regression is found,
+so CI can gate on it. This is the measurement backbone for the later modules:
+\texttt{minigemm} and \texttt{nbody} both need trustworthy numbers, and you should not
+hand-roll shell timing again.
+
+\textbf{What is scaffolded.} Level 2 gives you the schema of the command line and outputs, the
+acceptance tests that decide the behaviour, and an empty repository. Unlike Module 01 there
+are no stubs with method bodies: you design the modules, data flow and data structures. The
+tests are written against the CLI/output contract, so your internal API is yours to choose.
+
+\section{What you deliver}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Expected form} \\
+\midrule
+CLI & A \texttt{benchlab} executable matching the provided command/output schema: run cases, compare against a baseline, record/replace a baseline. \\
+Runner & Case execution in subprocess mode and in-process mode; warmup and repetitions; timeouts; failures reported as failures, never as data. \\
+Statistics & Median, MAD/IQR, bootstrap confidence interval, effect size, and a statistical comparison test; assumptions documented. \\
+Baseline \& gate & A stored baseline; a comparison verdict; documented exit codes; a default rule that requires both practical and statistical significance. \\
+Config parser & Strict parser for the case/baseline configuration; clear errors with location; a fuzz target for the parser. \\
+Reports & Machine-readable JSON and human-readable Markdown; run metadata (sample count, build/version, environment); raw samples available. \\
+Tests \& CI & Unit tests for the statistics (known inputs); golden tests for reports; fuzz target; sanitizers and clang-tidy clean; CI matrix. \\
+README & Usage, methodology and assumptions, an honest comparison with \texttt{hyperfine} and Google Benchmark, and known limitations. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Requirements}
+
+\begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
+\item \textbf{Configuration.} Cases are described by the command line and a config file. Each case has a name, how to run it (a subprocess command or an in-process callable), how many measurements to take, warmup, and how the metric is obtained. Invalid configs must be rejected with a message identifying the problem and its location.
+\item \textbf{Runner.} Execute each case with warmup and repeated measurements. Subprocess mode must start the child, enforce a timeout, detect non-zero exits and distinguish them from measurements. In-process mode must isolate cases enough that one case's state does not silently prime another (document what you guarantee).
+\item \textbf{Statistics.} For each case compute a location and spread summary (median, MAD/IQR) and a bootstrap confidence interval. For a comparison, estimate the difference, report an effect size, and apply a statistical test appropriate for small samples from an unknown distribution (for example Mann--Whitney or Welch's $t$). State the assumptions and the seed used for any resampling.
+\item \textbf{Decision and gate.} Compare a candidate run against a stored baseline. A regression must be reported only when the effect is both practically meaningful (at or above the configured minimum) and supported by the statistical evidence; otherwise report noise or no meaningful change. Exit codes: success/no-regression, regression, usage/config error. The rule must be documented and the tests decide the exact interface.
+\item \textbf{Reports.} Emit a JSON report and a Markdown report. Include case names, sample counts, summaries, confidence intervals, the decision and its reason, plus enough run metadata to reproduce the comparison (build identity, command, environment where relevant). Raw samples must be retained or printable for inspection.
+\item \textbf{Config parser and fuzzing.} Write the config parser yourself (or justify a dependency). It must survive arbitrary bytes without crashing or leaking; a fuzz target (libFuzzer, AFL, or your harness) must exercise it. Parser errors must be actionable.
+\item \textbf{Tests and tooling.} Unit tests for every statistic with hand-computed or independently computed expected values; golden/regression tests for reports; sanitizers (ASan/UBSan, and TSan if you use threads); clang-tidy and clang-format clean; zero compiler warnings.
+\item \textbf{CI.} A GitHub Actions matrix that builds and runs the tests, including sanitizer configurations, on every push. The workflow must be green and must not depend on a benchmark result being stable across runners.
+\item \textbf{Constraints.} C++20; standard library only for the implementation (Catch2 for tests; Google Benchmark allowed only in the README comparison experiment); must work on Linux; no hard-coded knowledge of particular test inputs.
+\end{enumerate}
+
+\section{Milestones}
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\sffamily\bfseries\footnotesize}p{0.10\textwidth} >{\raggedright\arraybackslash}p{0.32\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Week} & \textbf{Goal} & \textbf{Checkpoint} \\
+\midrule
+1 & CLI, config, subprocess runner & One case runs $N$ times; raw samples captured; bad config and child failures produce clear errors and exit codes. \\
+2 & Statistics and baseline gate & Median/MAD/IQR, bootstrap CI, effect size and test; baseline stored; \texttt{compare} returns a verdict and exit code; unit tests for the statistics. \\
+3 & Reports, in-process mode, fuzzing & JSON + Markdown reports; in-process mode; parser fuzz target built and running; sanitizers clean. \\
+4 & CI, comparison, documentation & CI matrix green; README with comparison to \texttt{hyperfine}/Google Benchmark; examples; polished code. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Acceptance criteria}
+
+\begin{donebox}
+The acceptance tests pass; a planted 10\% regression is reliably flagged and a 1\% noise change is not; the config parser survives fuzzing; the statistics have unit tests; the tool is clean under sanitizers and clang-tidy; CI is green; and the README explains the method, the assumptions, and the honest limitations of the verdict.
+\end{donebox}
+
+\begin{checklist}
+\item The CLI conforms to the provided schema; exit codes distinguish success, regression and usage/config errors.
+\item A planted 10\% regression is reported as a regression on repeated runs; a planted 1\% noise change is not (with the documented decision rule).
+\item Every statistic has a unit test with an expected value; resampling is seeded and documented.
+\item Warmup, repetitions, adaptive sample counts and timeouts work; child failures never appear as measurements.
+\item JSON and Markdown reports are complete, reproducible from stored metadata, and include the decision rationale.
+\item The config parser rejects malformed input with location-bearing errors; the fuzz target runs for a sustained period without crashes or leaks.
+\item Sanitizers and clang-tidy are clean; CI matrix is green; the workflows do not rely on stable cross-runner timings.
+\item README compares the tool with \texttt{hyperfine} and Google Benchmark honestly, and states what the tool cannot tell you.
+\end{checklist}
+
+\section{Skills index --- before you start}
+
+\texttt{benchlab} is the tooling capstone: it teaches sanitizers, testing, fuzzing, CI and
+benchmark statistics. You need solid C++ basics and some measurement experience, but you do
+not need to have built these tools before. Node IDs refer to the skill tree
+(\texttt{roadmap/cpp-skill-tree.md}).
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\footnotesize}l >{\raggedright\arraybackslash}X >{\sffamily\footnotesize}l@{}}
+\toprule
+\textsf{\footnotesize Node} & \textsf{\footnotesize Skill} & \textsf{\footnotesize Needed} \\
+\midrule
+CORE-1 & Toolchain, build \& git --- configure, build, test, commit & \req \\
+CORE-2 & Language core \& STL --- classes, containers, file I/O, \texttt{std::optional} & \req \\
+CORE-4 & RAII \& ownership --- resources closed on every exit path & \req \\
+CORE-7 & Errors \& contracts --- clear failure paths and exit codes & \req \\
+MACH-4 & Profiling \& measurement --- what a timing number means, pinning, noise & \req \\
+--- & \textit{Statistics} --- median, dispersion, confidence intervals, hypothesis tests & \req \\
+\midrule
+CORE-5 & Moves \& value categories & \help \\
+CORE-8 & Library \& API design --- CLI and report schema & \help \\
+TOOL-1 & Debugging & \help \\
+TOOL-2 & Sanitizers \& UB & \help \\
+TOOL-3 & Unit testing & \help \\
+TOOL-7 & Git \& repo hygiene & \help \\
+MACH-6 & Benchmark engineering & \help \\
+DOM-5 & Research reproducibility & \help \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Self-check}
+
+\begin{checklist}
+\item I can explain why a single benchmark run is weak evidence, and what warmup and repetitions are for.
+\item I can compute and interpret median, MAD/IQR and a confidence interval; I can explain the difference between statistical and practical significance.
+\item I can write a small CLI that parses flags and files and reports errors clearly.
+\item I can write unit tests and run them under sanitizers.
+\item I can use git and a CI workflow to run tests on every push.
+\item I can describe what fuzzing a parser is for.
+\end{checklist}
+
+\subsection*{What you will learn and earn}
+
+TOOL-1, TOOL-2, TOOL-3, TOOL-4, TOOL-5, TOOL-6, TOOL-7; MACH-4, MACH-6; CORE-8; DOM-5.
+
+\section{Rules, hints \& submission}
+
+\begin{rulebox}
+\begin{itemize}
+\item Implement the tool yourself. The tests decide the interface; you design the internals. Use an assistant as a reviewer after the tests pass.
+\item Do not tune the decision rule to the test fixtures. The acceptance tests check behaviour; the README must state a rule that would work for any case.
+\item Keep statistical claims honest: report sample counts, spread, assumptions and the resampling seed.
+\item No sleeping, no retry-until-you-get-the-answer loops, no swallowing child failures, no skipping tests.
+\item Commit in small steps; keep the CI green; do not commit build output or benchmark artifacts.
+\end{itemize}
+\end{rulebox}
+
+\textbf{Hints (not solutions).}
+\begin{itemize}
+\item Noise sources: turbo/boost, thermal limits, other processes, CPU migration, cache state. A warmup and a pinned single core remove many of the easy ones.
+\item Prefer robust summaries (median, MAD, IQR) over the mean for latency; bootstrap is a simple way to get an interval without assuming normality.
+\item Report both an effect size and a test: a tiny but ``significant'' change is not a regression; a big change with too few samples is not proven.
+\item For subprocess mode: use timeouts, check exit status and signal, read stdout and stderr separately, and never mix tool diagnostics into the measured output.
+\item Fuzz the parser from day one; it is much easier to fix a crash early than to discover it after the report format solidifies.
+\end{itemize}
+
+\textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
+commit \texttt{module-02}. The accepted state is: acceptance tests pass, CI is green, the
+README and design notes explain the decision rule and limitations.
+
+\end{document}
