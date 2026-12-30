@@ -1,0 +1,5 @@
+# Point clangd at the CMake preset's compilation database.
+# Run `cmake --preset debug` once (it writes build/debug/compile_commands.json).
+# If you switch presets for IDE work, change this to build/asan or build/tsan.
+CompileFlags:
+  CompilationDatabase: build/debug

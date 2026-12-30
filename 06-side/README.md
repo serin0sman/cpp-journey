@@ -1,6 +1,6 @@
 # SIDE — `minihttpd` (optional)
 
-*Capstone: sockets + parser + concurrency integration · scaffold level 4 (free design) · optional · status: **not started***
+*Capstone: sockets + parser + concurrency integration · scaffold level 5 (free design) · optional · status: **not started***
 
 **Sequence:** Module 06 of 06 — assumes modules 01–06; optional.
 

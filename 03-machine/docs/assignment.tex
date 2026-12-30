@@ -42,9 +42,20 @@ assembly, and explain precisely where the remaining gap comes from and why. You 
 discover how much a careful measurement setup matters: one run on an unpinned, hot machine
 will happily lie to you.
 
-\textbf{What is scaffolded.} Level 3 gives you a correctness oracle, a benchmark harness and
-acceptance thresholds. There is no implementation skeleton: you choose the public API, how
-kernels are organised, how portability is dispatched, and how the measurements are presented.
+\textbf{What is scaffolded.} Level 3 gives you a correctness oracle (\texttt{oracle/}), a
+benchmark harness (\texttt{harness/}) and acceptance thresholds (\texttt{harness/thresholds.json}).
+The oracle is a reference \texttt{float}/\texttt{double} GEMM plus a deterministic checker:
+\texttt{minigemm\_oracle\_check} feeds both precisions through the edge-case matrix (zero
+dimensions, $1$, odd, non-square, large) and compares your result element-wise within the
+configured \texttt{atol} and \texttt{rtol}. The benchmark driver \texttt{minigemm\_bench} pins one
+core, warms up, repeats, reports median and spread with GFLOP/s, runs a correctness gate at the
+acceptance size, and evaluates the acceptance floors. To plug your code in, implement the
+three-stage adapter contract in \texttt{adapter/adapter.hpp} inside
+\texttt{adapter/student\_adapter.cpp} (labels \texttt{naive}, \texttt{blocked}, \texttt{simd});
+your implementation sources go in \texttt{src/} and \texttt{include/minigemm/}. There is no
+implementation skeleton: you choose the public API, how kernels are organised, how portability
+is dispatched, and how the measurements are presented. \texttt{docs/SCAFFOLD.md} documents the
+contract, modes, thresholds and workflow.
 
 \section{What you deliver}
 
@@ -55,13 +66,13 @@ kernels are organised, how portability is dispatched, and how the measurements a
 \textbf{Deliverable} & \textbf{Expected form} \\
 \midrule
 GEMM library & A header and implementation for \texttt{float} and \texttt{double}: naive, cache-blocked and packed/SIMD entry points (names and API your choice). \\
-Correctness tests & Oracle-based tests across edge sizes (0, 1, odd, non-square, large) with tolerance; both precisions. \\
+Correctness tests & The scaffold checker runs its edge-case matrix for both precisions; add your own tests (including any aliasing or portability cases) in \texttt{tests/}. \\
 Portability & AVX-512 path plus a scalar fallback, selected by compile-time or runtime dispatch; a forced-scalar build/test; no illegal instruction on a non-AVX-512 machine. \\
-Benchmark suite & Uses the provided harness; warmup, repetitions, median and spread; single-thread, pinned; \texttt{perf} counters; GFLOP/s and percentage of single-core peak. \\
+Benchmark suite & Uses \texttt{minigemm\_bench} through the adapter labels; warmup, repetitions, median and spread; single-thread, pinned; \texttt{perf} counters; GFLOP/s and percentage of single-core peak. \\
 Roofline analysis & Single-core peak GFLOP/s model (frequency $\times$ FMA width $\times$ 2), memory-bandwidth bound, arithmetic intensity, and an explanation of the measured gap. \\
 Assembly notes & Inspection of the microkernel: FMAs, spills, register blocking, loop overhead; what you changed because of it. \\
 Comparison & OpenBLAS and/or Eigen at the same sizes, single-threaded, on the same machine, with versions and conditions stated. \\
-README & Design narrative, performance table, roofline table, assembly findings, limitations and commands to reproduce. \\
+README & Design narrative, performance table, roofline table, assembly findings, limitations, and the commands to reproduce (\texttt{ctest}, \texttt{minigemm\_oracle\_check}, \texttt{minigemm\_bench}). \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -69,13 +80,13 @@ README & Design narrative, performance table, roofline table, assembly findings,
 \section{Requirements}
 
 \begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
-\item \textbf{Correctness.} Implement $C = A B$ for \texttt{float} and \texttt{double}. Cover zero dimensions, $1$, odd and non-square sizes, and at least one large size (e.g.\ $512\times512$ or bigger). Compare against the oracle within a stated tolerance; no undefined behaviour; do not assume $C$ aliases neither $A$ nor $B$ unless you document and test that restriction.
-\item \textbf{Portability.} The AVX-512 path must sit behind a guard or runtime dispatch, with a scalar fallback that produces the same answers. The project must build and pass its tests when the SIMD path is disabled, and it must not crash on a machine without AVX-512. State the CPU features each path needs.
-\item \textbf{Optimisation path.} Keep the naive triple loop as a reference. Add, in order: cache blocking and panel packing; a register-blocked SIMD microkernel. Measure at each stage and record what changed. Do not skip stages: the comparison between them is part of the deliverable. (Threading is the optional extension below.)
-\item \textbf{Measurement.} Use the provided harness with warmup and repetitions; report median and spread. Pin the single-thread runs and state the core. Collect \texttt{perf stat} counters (cycles, instructions, IPC, cache misses, branch misses) and record the machine state where it matters (frequency, temperature, background load).
-\item \textbf{Roofline.} Derive the single-core peak from the machine's specifications (frequency, FMA units per core, two flops per FMA). Estimate the memory-bandwidth ceiling and the arithmetic intensity of GEMM. Compare the measured GFLOP/s of every stage against those bounds and explain the remaining gap (misses, packing overhead, frequency, tails).
+\item \textbf{Correctness.} Implement $C = A B$ for \texttt{float} and \texttt{double}. Cover zero dimensions, $1$, odd and non-square sizes, and at least one large size (e.g.\ $512\times512$ or bigger). Compare against the oracle within the tolerance configured in \texttt{harness/thresholds.json} (\texttt{atol} $= 10^{-3}$, \texttt{rtol} $= 10^{-4}$ for \texttt{float}; $10^{-9}$, $10^{-10}$ for \texttt{double}); no undefined behaviour. The adapter passes row-major, 64-byte-aligned, non-overlapping buffers and pre-fills $C$ with NaN, so a kernel must overwrite every element (including zeroing $C$ when $k=0$); document and test any additional aliasing restriction in your own API.
+\item \textbf{Portability.} The AVX-512 path must sit behind a guard or runtime dispatch, with a scalar fallback that produces the same answers. The project must build and pass its tests when the SIMD path is disabled, and it must not crash on a machine without AVX-512. State the CPU features each path needs. The scaffold compiles your target for the x86-64 baseline; add the ISA flags or target attributes your SIMD path needs, and keep a scalar build path that passes the same checker without AVX-512.
+\item \textbf{Optimisation path.} Keep the naive triple loop as a reference. Add, in order: cache blocking and panel packing; a register-blocked SIMD microkernel. Measure at each stage and record what changed. Do not skip stages: the comparison between them is part of the deliverable. Expose each stage through the adapter labels \texttt{naive}, \texttt{blocked} and \texttt{simd} so the harness can measure all three. (Threading is the optional extension below.)
+\item \textbf{Measurement.} Use the provided harness (\texttt{minigemm\_bench}) with warmup and repetitions; report median and spread. Pin the single-thread runs and state the core. Collect \texttt{perf stat} counters (cycles, instructions, IPC, cache misses, branch misses) and record the machine state where it matters (frequency, temperature, background load). The harness reports wall-clock time only; run \texttt{perf stat} around a single-variant, report-only run as shown in \texttt{docs/SCAFFOLD.md}.
+\item \textbf{Roofline.} Derive the single-core peak from the machine's specifications (frequency, FMA units per core, two flops per FMA). Estimate the memory-bandwidth ceiling and the arithmetic intensity of GEMM. Compare the measured GFLOP/s of every stage against those bounds and explain the remaining gap (misses, packing overhead, frequency, tails). The scaffold thresholds carry a calibrated reference peak; recompute it for your machine and state it if you recalibrate.
 \item \textbf{Assembly.} Inspect the generated microkernel (\texttt{-S}, \texttt{objdump} or a compiler explorer). Identify the FMA instructions, register blocking, spills and loop overhead. If the assembly surprised you, say what you changed. This is evidence for the roofline explanation, not a separate essay.
-\item \textbf{Tests and tooling.} Oracle tests, sanitizers (ASan/UBSan; TSan only if you take the optional threading extension), clang-tidy, zero compiler warnings, and a CI workflow that builds and tests both precisions and the scalar path.
+\item \textbf{Tests and tooling.} Oracle tests, sanitizers (ASan/UBSan; TSan only if you take the optional threading extension), clang-tidy, zero compiler warnings, and a CI workflow that builds and tests both precisions and the scalar path. The scaffold's CTest already runs the oracle self-test and your acceptance test (\texttt{ctest --preset release -L acceptance}); extend it with your own tests.
 \item \textbf{Comparison.} Benchmark OpenBLAS and/or Eigen on the same sizes and machine, single-threaded. State versions, threading settings and conditions. Do not compare numbers collected under different conditions.
 \item \textbf{Constraints.} C++20; standard library plus intrinsics; no copying an existing optimised BLAS implementation; no external linear-algebra library inside \texttt{minigemm} itself; scalar fallback required. OpenMP is allowed only in the optional extension.
 \end{enumerate}
@@ -90,9 +101,9 @@ README & Design narrative, performance table, roofline table, assembly findings,
 \toprule
 \textbf{Week} & \textbf{Goal} & \textbf{Checkpoint} \\
 \midrule
-1 & Naive GEMM + oracle + baseline & Oracle passes all edge sizes; benchmark harness measures the naive kernel (single thread); baseline table recorded. \\
-2 & Cache blocking + packing & Blocked/packed version beats naive in the harness; \texttt{perf} shows the cache-miss story; documented block sizes and trade-offs. \\
-3 & SIMD microkernel + fallback & AVX-512 microkernel beats the blocked stage; scalar fallback passes the same oracle; portability check done. \\
+1 & Naive GEMM + oracle + baseline & Implement the \texttt{naive} adapter variant; \texttt{minigemm\_oracle\_check --candidate student} passes all edge sizes; the naive kernel is benchmarked in Release on a pinned core and the baseline table recorded. \\
+2 & Cache blocking + packing & Add the \texttt{blocked} variant; it beats naive in the harness; \texttt{perf} shows the cache-miss story; documented block sizes and trade-offs. \\
+3 & SIMD microkernel + fallback & Add the \texttt{simd} variant; all three labels pass the checker and \texttt{minigemm\_bench --candidate student} passes the acceptance thresholds in Release; the scalar fallback passes the same oracle; portability check done. \\
 4 & Roofline + comparison & Arithmetic intensity and single-core roofline computed; gap explained with numbers and counters; single-thread OpenBLAS/Eigen comparison recorded. \\
 5 & Assembly, tests, write-up & Microkernel assembly inspected; README, CI and tests polished. (Threading is an optional extension after Module 04.) \\
 \bottomrule
@@ -102,13 +113,14 @@ README & Design narrative, performance table, roofline table, assembly findings,
 \section{Acceptance criteria}
 
 \begin{donebox}
-The oracle passes for both precisions across edge sizes; the scalar fallback builds and passes without AVX-512; every optimisation stage is measured and the numbers are reproducible with spread; the roofline table accounts for the measured GFLOP/s; and the assembly notes make the explanation concrete. (The optional threading extension adds scaling; it is not required.)
+The oracle passes for both precisions across edge sizes; \texttt{minigemm\_bench --candidate student} passes the acceptance thresholds in Release on a pinned core; the scalar fallback builds and passes without AVX-512; every optimisation stage is measured and the numbers are reproducible with spread; the roofline table accounts for the measured GFLOP/s; and the assembly notes make the explanation concrete. (The optional threading extension adds scaling; it is not required.)
 \end{donebox}
 
 \begin{checklist}
-\item Oracle and edge-case tests pass in \texttt{float} and \texttt{double}; no UB under sanitizers.
+\item Oracle and edge-case tests pass in \texttt{float} and \texttt{double}; no UB under sanitizers; \texttt{ctest --preset release -L acceptance} is green.
 \item A non-AVX-512 (or forced-scalar) build and test run passes; the SIMD path is guarded.
-\item Naive, blocked and SIMD stages all exist and are benchmarked on the same machine and conditions.
+\item \texttt{naive}, \texttt{blocked} and \texttt{simd} all exist, are exposed through the adapter, and are benchmarked on the same machine and conditions.
+\item \texttt{minigemm\_bench --candidate student} passes the acceptance thresholds in Release (or the thresholds are recalibrated for your hardware with a recorded justification).
 \item Benchmarks report warmup, repetitions, median and spread; \texttt{perf} counters and single-thread pinning are recorded.
 \item Roofline table: peak, bandwidth ceiling, arithmetic intensity, measured GFLOP/s, percentage of peak, gap explanation.
 \item Assembly notes identify FMAs, spills and blocking in the microkernel and connect them to measured behaviour.
@@ -169,6 +181,7 @@ MACH-1, MACH-3, MACH-5, MACH-6, MACH-7, MACH-8; TOOL-3, TOOL-4, TOOL-5, TOOL-6. 
 \begin{rulebox}
 \begin{itemize}
 \item Correctness first: never trade oracle correctness for speed. A wrong faster kernel is worth zero.
+\item The oracle and checker are the contract: do not edit \texttt{oracle/} to make a test pass. If you recalibrate \texttt{harness/thresholds.json} for your hardware, record what changed and why; never lower a floor to hide a wrong or slow kernel.
 \item Write your own kernels. Study OpenBLAS/Eigen as references for comparison and ideas, but do not copy an optimised implementation.
 \item Measure before and after each change. A change with no measurement is not an optimisation, it is a guess.
 \item Do not hide a precision problem behind \texttt{-Ofast} or aggressive approximations without documenting it; the oracle tolerance is the contract.
@@ -183,12 +196,15 @@ MACH-1, MACH-3, MACH-5, MACH-6, MACH-7, MACH-8; TOOL-3, TOOL-4, TOOL-5, TOOL-6. 
 \item Packing matters because the microkernel wants contiguous panels and predictable access; measure the packing cost separately.
 \item In the assembly, look for the FMA chain, the number of accumulator registers, and any spill/reload in the inner loop. Register blocking is usually the difference between ``SIMD-ish'' and fast.
 \item Use \texttt{perf stat} to decide whether you are bound by memory traffic or by FMA issue width before tuning further.
+\item Tails matter: the checker's matrix includes $257\times129\times193$ and skinny shapes. A microkernel that assumes multiples of its register block will overrun $C$ or leave NaN behind; add a clean tail path before tuning.
 \item If you take the optional threading extension after Module 04: pin threads, record where they land on the two CCDs, and include the 16-thread point. A curve that drops when crossing CCDs is a finding, not a failure.
 \item Write the roofline explanation in sentences: ``At $N=512$ the measured GFLOP/s is X; the FMA ceiling is Y; the missing fraction is consistent with Z because perf shows W.''
 \end{itemize}
 
 \textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
-commit \texttt{module-03}. The accepted state is: oracle green in both precisions and the
-scalar build; benchmarks reproducible; roofline and assembly notes in the README.
+commit \texttt{module-03}. The accepted state is: \texttt{minigemm\_oracle\_check --candidate student} is
+green in both precisions and the scalar build; \texttt{ctest --preset release -L acceptance} is green;
+\texttt{minigemm\_bench --candidate student} passes the acceptance thresholds in Release on a pinned
+core; benchmarks are reproducible; the roofline and assembly notes are in the README.
 
 \end{document}

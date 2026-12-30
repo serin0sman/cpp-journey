@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "not_a_number",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_number.py", "not-a-number"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    },
+    {
+      "name": "negative_number",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_number.py", "-5"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    },
+    {
+      "name": "nan_value",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_number.py", "nan"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    }
+  ]
+}

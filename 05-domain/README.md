@@ -1,6 +1,6 @@
 # DOMAIN — `nbody`
 
-*Capstone: validated N-body integrator · scaffold level 4 (free design) · status: **not started***
+*Capstone: validated N-body integrator · scaffold level 5 (free design) · status: **not started***
 
 **Sequence:** Module 05 of 06 — assumes modules 01–05.
 

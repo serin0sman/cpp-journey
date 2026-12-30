@@ -1,0 +1,4 @@
+# Point clangd at the CMake preset's compilation database.
+# If you switch presets for IDE work, change this to build/asan or build/tsan.
+CompileFlags:
+  CompilationDatabase: build/debug

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {"name": "dup_case", "mode": "subprocess", "warmup": 0, "repetitions": 1,
+     "metric": {"source": "wall_time"}, "command": ["true"], "timeout_ms": 1000},
+    {"name": "dup_case", "mode": "subprocess", "warmup": 0, "repetitions": 1,
+     "metric": {"source": "wall_time"}, "command": ["true"], "timeout_ms": 1000}
+  ]
+}

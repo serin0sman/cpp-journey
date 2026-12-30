@@ -12,12 +12,12 @@
   {C++ Journey \textperiodcentered\ Assignment 06}
   {minihttpd: a small server from your own parts}
   {Module 06 \textperiodcentered\ SIDE \textperiodcentered\ capstone: \texttt{minihttpd} (optional)}
-  {Scaffold level 4 (free design) \textperiodcentered\ Estimated effort 4--6 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
+  {Scaffold level 5 (free design) \textperiodcentered\ Estimated effort 4--6 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
 
 \glance
   {06 \textperiodcentered\ SIDE (optional)}
   {\texttt{minihttpd} --- sockets, an HTTP parser, a pool and an optional allocator, assembled into one server}
-  {Level 4 (free): question and definition of done only. You design the protocol subset, the parser, the concurrency model and the benchmarking method.}
+  {Level 5 (free): question and definition of done only. You design the protocol subset, the parser, the concurrency model and the benchmarking method.}
   {4--6 weeks}
   {A small HTTP/1.1 server for static files and a JSON \texttt{/health} endpoint; raw-socket and \texttt{curl} tests; parser fuzzing; concurrency stress; latency/throughput benchmark; README}
 
@@ -41,7 +41,7 @@ compiler and bytecode VM, an embedded/freestanding experiment, a data-oriented E
 graphics/audio DSP project). The standard is the same: real input, hostile input, measured
 behaviour, written down.
 
-\textbf{What is scaffolded.} Nothing beyond this brief. You choose the supported HTTP subset,
+\textbf{What is scaffolded.} Level 5 is free: nothing beyond this brief. You choose the supported HTTP subset,
 the request parser design, the configuration format, the concurrency model, the test client,
 the fuzz target and the benchmark method. Reusing pieces you built earlier --- the
 \texttt{workpool} thread pool, a JSON parser, an arena allocator --- is encouraged; each

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "unknown_inprocess",
+      "mode": "inprocess",
+      "callable": "definitely_not_registered",
+      "warmup": 0,
+      "repetitions": 3,
+      "metric": {"source": "wall_time"}
+    }
+  ]
+}

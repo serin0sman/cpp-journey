@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "notes": "Level 3 oracle scaffold config. Calibrated on a Ryzen 9 7950X3D (16 cores, AVX-512, ~5.7 GHz boost): 32 float FLOP/cycle -> ~180 GFLOP/s single-core float peak; double peak is half. Recalibrate single_core_peak_gflops and the floors for different hardware and record why in your README. See docs/SCAFFOLD.md.",
+  "tolerances": {
+    "float": { "atol": 1e-3, "rtol": 1e-4 },
+    "double": { "atol": 1e-9, "rtol": 1e-10 }
+  },
+  "correctness": {
+    "cases": [
+      { "m": 0, "n": 0, "k": 0 },
+      { "m": 0, "n": 5, "k": 3 },
+      { "m": 5, "n": 0, "k": 3 },
+      { "m": 5, "n": 3, "k": 0 },
+      { "m": 1, "n": 1, "k": 1 },
+      { "m": 7, "n": 5, "k": 3 },
+      { "m": 3, "n": 5, "k": 7 },
+      { "m": 1, "n": 64, "k": 128 },
+      { "m": 64, "n": 1, "k": 128 },
+      { "m": 64, "n": 128, "k": 1 },
+      { "m": 16, "n": 16, "k": 16 },
+      { "m": 33, "n": 65, "k": 17 },
+      { "m": 65, "n": 33, "k": 17 },
+      { "m": 128, "n": 96, "k": 80 },
+      { "m": 257, "n": 129, "k": 193 },
+      { "m": 512, "n": 512, "k": 512 }
+    ]
+  },
+  "benchmark": {
+    "warmup": 3,
+    "repetitions": 15,
+    "precision": "float",
+    "pin_core": 8,
+    "sizes": [
+      { "m": 128, "n": 128, "k": 128 },
+      { "m": 256, "n": 256, "k": 256 },
+      { "m": 512, "n": 512, "k": 512 }
+    ],
+    "acceptance_case": { "m": 512, "n": 512, "k": 512 }
+  },
+  "acceptance": {
+    "required_labels": ["naive", "blocked", "simd"],
+    "single_core_peak_gflops": { "float": 180.0, "double": 90.0 },
+    "min_fraction_of_peak": { "naive": 0.0, "blocked": 0.05, "simd": 0.20 },
+    "min_speedup_over_naive": 1.5,
+    "max_relative_spread": 0.5
+  }
+}

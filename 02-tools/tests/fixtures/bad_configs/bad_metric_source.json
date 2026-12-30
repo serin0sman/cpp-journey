@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "ok",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 1,
+      "metric": {"source": "perf"},
+      "command": ["true"],
+      "timeout_ms": 1000
+    }
+  ]
+}

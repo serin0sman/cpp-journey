@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "chatty",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 1,
+      "metric": {"source": "wall_time"},
+      "command": ["python3", "spam.py", "131072"],
+      "cwd": "../workloads",
+      "timeout_ms": 4000
+    }
+  ]
+}

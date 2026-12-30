@@ -10,16 +10,24 @@ The roadmap itself (skill tree, statuses, quests) is kept separately in a privat
 
 The numbering is **cumulative**: **capstone N assumes only modules 01–0N** — no prerequisite comes from a later module. A capstone may still earn skill nodes from other branches (they are earned, not assumed).
 
-**Scaffold level is a property of each capstone, not its number.** The guided scaffold (stubs + failing tests + presets) sits at `04-concurrency`, built as the on-ramp for the current level. If you start from scratch, begin at `01-core`; if you already have the CORE/TOOLS/MACHINE basics, enter at `04-concurrency`.
+Scaffold levels fade along that order — each module gives you less and expects more design:
+
+- **01 — guided:** API contracts + implementation stubs + acceptance tests (unit + compile-fail) + presets + example
+- **02 — spec'd:** CLI/output schema + deterministic acceptance tests + presets; no internals
+- **03 — oracle:** correctness oracle + benchmark harness + thresholds; no API/kernels
+- **04 — contract:** public API declarations + behaviour contracts + acceptance tests + presets; implementation blank
+- **05/06 — free:** question and definition of done only
 
 | # | Module | Capstone | What it is | Scaffold | Status |
 |---|---|---|---|---|---|
-| 01 | [`01-core/`](01-core/README.md) | `quantity` | compile-time SI units & dimensional analysis | free (4) | not started |
+| 01 | [`01-core/`](01-core/README.md) | `quantity` | compile-time SI units & dimensional analysis | guided (1) | **active** — Level 1 scaffold |
 | 02 | [`02-tools/`](02-tools/README.md) | `benchlab` | benchmark runner + statistical regression detector | spec'd (2) | not started |
 | 03 | [`03-machine/`](03-machine/README.md) | `minigemm` | cache-blocked SIMD matrix multiply + roofline | oracle (3) | not started |
-| 04 | [`04-concurrency/`](04-concurrency/README.md) | `workpool` + `parfarm` | bounded queue, thread pool, lock-free ring buffer, parallel job runner | guided (1) | **active** — Level 1 scaffold, 18 failing tests |
-| 05 | [`05-domain/`](05-domain/README.md) | `nbody` | validated N-body integrator | free (4) | not started |
-| 06 | [`06-side/`](06-side/README.md) | `minihttpd` (optional) | sockets + parser + pool | free (4) | not started |
+| 04 | [`04-concurrency/`](04-concurrency/README.md) | `workpool` + `parfarm` | bounded queue, thread pool, lock-free ring buffer, parallel job runner | contract (4) | not started |
+| 05 | [`05-domain/`](05-domain/README.md) | `nbody` | validated N-body integrator | free (5) | not started |
+| 06 | [`06-side/`](06-side/README.md) | `minihttpd` (optional) | sockets + parser + pool | free (5) | not started |
+
+Start at **`01-core`**.
 
 ## Assignments
 
@@ -47,19 +55,19 @@ The `.tex` sources and the shared style (`docs/tex/assignment-style.tex`) sit ne
 └── docs/               # assignment.pdf (task sheet), decisions and notes
 ```
 
-Each module is a self-contained CMake project: build and test from inside the module folder. Scaffolding fades along the route you take: the guided scaffold is `04-concurrency`, then `02-tools` (spec'd), `03-machine` (oracle), and the free-design capstones `01-core`, `05-domain`, `06-side`.
+Each module is a self-contained CMake project: build and test from inside the module folder. Scaffolding fades along the order: `01-core` is guided, then `02-tools` is spec'd, `03-machine` is oracle-based, `04-concurrency` gives the contract and tests only, and `05-domain` / `06-side` are free design.
 
 ## Build and test the active module
 
 ```sh
-cd 04-concurrency
+cd 01-core
 cmake --preset debug
 cmake --build --preset debug
-ctest --preset debug --output-on-failure   # 18 failures = the assignment
+ctest --preset debug --output-on-failure   # fails until the TODO stubs are implemented
 ```
 
-In VS Code, open the module folder (`04-concurrency/`) so CMake Tools and clangd see its `CMakeLists.txt`; open `Cpp-Journey/` when you want to browse all modules.
+In VS Code, open the module folder (`01-core/`) so CMake Tools and clangd see its `CMakeLists.txt`; open `Cpp-Journey/` when you want to browse all modules.
 
 ## Current focus
 
-**CONCURRENCY — Level 1:** implement `BoundedQueue<T>` and `ThreadPool` in `04-concurrency/include/workpool/` until all 18 tests pass in debug, release, ASan/UBSan and TSan.
+**CORE — Level 1:** implement the `quantity` compile-time units library in `01-core/` until the unit and compile-fail acceptance suites pass.

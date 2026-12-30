@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "argv_passthrough",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "check_argv.py", "hello world", "a;b", "$HOME", "--flag=1"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "case_first",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_number.py", "1100"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    },
+    {
+      "name": "case_second",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_number.py", "2200"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    }
+  ]
+}

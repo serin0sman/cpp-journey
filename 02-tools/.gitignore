@@ -1,0 +1,16 @@
+build/
+.cache/
+compile_commands.json
+*.o
+*.out
+.DS_Store
+
+# Local report/baseline artifacts produced while trying the tool by hand.
+# The fixtures under tests/fixtures/ are committed and must NOT be ignored.
+/out/
+*.report.json
+*.report.md
+
+# Python bytecode from running the acceptance suite
+__pycache__/
+*.pyc

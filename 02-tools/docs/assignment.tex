@@ -17,7 +17,7 @@
 \glance
   {02 \textperiodcentered\ TOOLS}
   {\texttt{benchlab} --- benchmark runner and statistical regression detector}
-  {Level 2: driving question, CLI/output schema, statistics and regression acceptance tests, empty repo. No implementation skeleton: you design the internals.}
+  {Level 2 (spec'd): CLI/config/baseline/report/decision contract in \texttt{docs/SPEC.md}; deterministic black-box acceptance tests and fixtures in \texttt{tests/}; CMake presets (\texttt{debug}, \texttt{release}, \texttt{asan}, \texttt{tsan}); stub \texttt{benchlab} binary. No implementation skeleton: you design the internals.}
   {3--4 weeks}
   {A working CLI, runner, statistics and baseline gate; JSON and Markdown reports; unit tests and a fuzz target; CI; README with an honest comparison to \texttt{hyperfine} and Google Benchmark}
 
@@ -41,10 +41,22 @@ so CI can gate on it. This is the measurement backbone for the later modules:
 \texttt{minigemm} and \texttt{nbody} both need trustworthy numbers, and you should not
 hand-roll shell timing again.
 
-\textbf{What is scaffolded.} Level 2 gives you the schema of the command line and outputs, the
-acceptance tests that decide the behaviour, and an empty repository. Unlike the guided scaffold
-project, there are no stubs with method bodies: you design the modules, data flow and data structures. The
-tests are written against the CLI/output contract, so your internal API is yours to choose.
+\textbf{What is scaffolded (Level 2 --- spec'd).} You get the contract in
+\texttt{docs/SPEC.md}: commands and flags, the JSON config, metric sources, the baseline file,
+the JSON and Markdown report schemas, the decision rule, exit codes, failure and timeout
+handling, run metadata, and the in-process contract. The deterministic black-box acceptance
+suite in \texttt{tests/} --- with fixtures for valid configs, malformed configs, sample
+baselines and workloads --- decides that contract and runs under CTest against the
+\texttt{benchlab} binary. You also get the build presets (\texttt{debug}, \texttt{release},
+\texttt{asan}, \texttt{tsan}), \texttt{.clangd}, and a stub \texttt{src/main.cpp} whose only
+job is to prove the target builds. There is no implementation skeleton: no headers, parser,
+runner, statistics or report scaffolding. You design the modules, data flow and data
+structures, and your internal API is yours to choose. The acceptance tests check the
+interface, not the statistics: the unit tests for the statistics, the planted 10\%/1\%
+demonstration, the parser fuzz target, golden report tests, sanitizers, CI and the README
+comparison are yours (see \texttt{docs/SPEC.md} \S13). The schema fixes a per-case measured
+count (\texttt{repetitions}); if you implement adaptive sample counts (acceptance
+criterion~4), add them as a documented, backward-compatible extension.
 
 \section{What you deliver}
 
@@ -54,7 +66,7 @@ tests are written against the CLI/output contract, so your internal API is yours
 \toprule
 \textbf{Deliverable} & \textbf{Expected form} \\
 \midrule
-CLI & A \texttt{benchlab} executable matching the provided command/output schema: run cases, compare against a baseline, record/replace a baseline. \\
+CLI & A \texttt{benchlab} executable matching the provided command/output schema (\texttt{docs/SPEC.md}): run cases, compare against a baseline, record/replace a baseline. \\
 Runner & Case execution in subprocess mode and in-process mode; warmup and repetitions; timeouts; failures reported as failures, never as data. \\
 Statistics & Median, MAD/IQR, bootstrap confidence interval, effect size, and a statistical comparison test; assumptions documented. \\
 Baseline \& gate & A stored baseline; a comparison verdict; documented exit codes; a default rule that requires both practical and statistical significance. \\
@@ -66,13 +78,22 @@ README & Usage, methodology and assumptions, an honest comparison with \texttt{h
 \end{tabularx}
 \end{center}
 
+\begin{notebox}
+\textbf{Provided vs.\ yours.} \texttt{docs/SPEC.md} is the normative interface contract and
+\texttt{tests/} is the provided acceptance suite --- the judge for the CLI/output contract.
+The acceptance suite does not check statistical accuracy, the planted 10\%/1\%
+demonstration, fuzzing, golden report tests, sanitizers, clang-tidy or CI: those are the
+deliverables above and are yours to build and test. Do not edit the provided tests or
+fixtures.
+\end{notebox}
+
 \section{Requirements}
 
 \begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
 \item \textbf{Configuration.} Cases are described by the command line and a config file. Each case has a name, how to run it (a subprocess command or an in-process callable), how many measurements to take, warmup, and how the metric is obtained. Invalid configs must be rejected with a message identifying the problem and its location.
 \item \textbf{Runner.} Execute each case with warmup and repeated measurements. Subprocess mode must start the child, enforce a timeout, detect non-zero exits and distinguish them from measurements. In-process mode must isolate cases enough that one case's state does not silently prime another (document what you guarantee).
 \item \textbf{Statistics.} For each case compute a location and spread summary (median, MAD/IQR) and a bootstrap confidence interval. For a comparison, estimate the difference, report an effect size, and apply a statistical test appropriate for small samples from an unknown distribution (for example Mann--Whitney or Welch's $t$). State the assumptions and the seed used for any resampling.
-\item \textbf{Decision and gate.} Compare a candidate run against a stored baseline. A regression must be reported only when the effect is both practically meaningful (at or above the configured minimum) and supported by the statistical evidence; otherwise report noise or no meaningful change. Exit codes: success/no-regression, regression, usage/config error. The rule must be documented and the tests decide the exact interface.
+\item \textbf{Decision and gate.} Compare a candidate run against a stored baseline. A regression must be reported only when the effect is both practically meaningful (at or above the configured minimum) and supported by the statistical evidence; otherwise report noise or no meaningful change. Exit codes: success/no-regression, regression, usage/config error, and a distinct runtime-failure code when a case fails; the exact interface is fixed by \texttt{docs/SPEC.md}. The rule must be documented and the tests decide the exact interface.
 \item \textbf{Reports.} Emit a JSON report and a Markdown report. Include case names, sample counts, summaries, confidence intervals, the decision and its reason, plus enough run metadata to reproduce the comparison (build identity, command, environment where relevant). Raw samples must be retained or printable for inspection.
 \item \textbf{Config parser and fuzzing.} Write the config parser yourself (or justify a dependency). It must survive arbitrary bytes without crashing or leaking; a fuzz target (libFuzzer, AFL, or your harness) must exercise it. Parser errors must be actionable.
 \item \textbf{Tests and tooling.} Unit tests for every statistic with hand-computed or independently computed expected values; golden/regression tests for reports; sanitizers (ASan/UBSan, and TSan if you use threads); clang-tidy and clang-format clean; zero compiler warnings.
@@ -103,7 +124,7 @@ The acceptance tests pass; a planted 10\% regression is reliably flagged and a 1
 \end{donebox}
 
 \begin{checklist}
-\item The CLI conforms to the provided schema; exit codes distinguish success, regression and usage/config errors.
+\item The CLI conforms to the provided schema in \texttt{docs/SPEC.md}; exit codes distinguish success/no-regression, regression, usage/config errors and runtime failures (failed cases).
 \item A planted 10\% regression is reported as a regression on repeated runs; a planted 1\% noise change is not (with the documented decision rule).
 \item Every statistic has a unit test with an expected value; resampling is seeded and documented.
 \item Warmup, repetitions, adaptive sample counts and timeouts work; child failures never appear as measurements.

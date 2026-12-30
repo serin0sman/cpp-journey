@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "broken",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": @@@,
+      "metric": {"source": "wall_time"},
+      "command": ["true"],
+      "timeout_ms": 1000
+    }
+  ]
+}

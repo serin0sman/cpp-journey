@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "decision": {"alpha": 1.5},
+  "cases": [
+    {"name": "ok", "mode": "subprocess", "warmup": 0, "repetitions": 1,
+     "metric": {"source": "wall_time"}, "command": ["true"], "timeout_ms": 1000}
+  ]
+}

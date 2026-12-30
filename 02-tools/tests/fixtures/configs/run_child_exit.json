@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "failing",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 3,
+      "metric": {"source": "wall_time"},
+      "command": ["python3", "fail_exit.py", "7", "boom-from-child"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    }
+  ]
+}

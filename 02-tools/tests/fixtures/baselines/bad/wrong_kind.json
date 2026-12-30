@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "kind": "report",
+  "cases": [
+    {"name": "metric_band", "samples": [1000000, 1000100, 1000200]}
+  ]
+}

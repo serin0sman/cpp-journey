@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "counted",
+      "mode": "subprocess",
+      "warmup": 2,
+      "repetitions": 5,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "count_and_emit.py"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    }
+  ]
+}

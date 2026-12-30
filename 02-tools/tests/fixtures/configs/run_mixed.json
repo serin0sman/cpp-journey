@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "bad_case",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "wall_time"},
+      "command": ["python3", "fail_exit.py", "7", "mixed-marker"],
+      "cwd": "../workloads",
+      "timeout_ms": 4000
+    },
+    {
+      "name": "good_case",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_number.py", "1000"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    }
+  ]
+}

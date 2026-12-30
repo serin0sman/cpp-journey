@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "baseline",
+  "tool": "benchlab",
+  "tool_version": "0.1.0",
+  "recorded_at": "2026-12-30T00:00:00Z",
+  "metadata": {"seed": 12345},
+  "cases": [
+    {
+      "name": "unused_case",
+      "mode": "subprocess",
+      "metric": "time_ns",
+      "samples": [5000000, 5000100, 5000200, 5000300, 5000400]
+    },
+    {
+      "name": "metric_band",
+      "mode": "subprocess",
+      "metric": "time_ns",
+      "samples": [1000000, 1000412, 1000203, 1000880, 1000150, 1000731, 1000099, 1000505, 1000301, 1000960]
+    }
+  ]
+}

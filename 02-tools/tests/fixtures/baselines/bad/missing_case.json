@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "kind": "baseline",
+  "cases": [
+    {"name": "other_case", "samples": [1000000, 1000100, 1000200]}
+  ]
+}

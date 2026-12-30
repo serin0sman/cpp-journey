@@ -7,6 +7,11 @@
 #include <type_traits>
 #include <utility>
 
+// Contract level: this header declares the public API and its behavior contract.
+// There are no stub definitions --- implementing every declared operation, and
+// choosing the private state behind it, is your work. The tests in
+// tests/test_thread_pool.cpp are the detailed spec.
+
 namespace workpool {
 
 /// A fixed-size pool of worker threads executing submitted tasks.
@@ -39,47 +44,7 @@ public:
     std::size_t worker_count() const;
 
 private:
-    // TODO: add worker threads, the task queue, shutdown state and sync here.
-    // You decide how tasks are represented so move-only callables work
-    // (for example std::move_only_function with C++23, or a wrapper around
-    // std::packaged_task). Write the choice in docs/decisions.md.
+    // Your private state goes here; the tests only use the public API above.
 };
 
-// ============================ implement below ============================
-// Replace each stub with a real implementation. The stubs throw so the test
-// suite fails until you start.
-//
-// Things to get right:
-//  - submit() must not block waiting for the task to run; it returns a future.
-//  - shutdown() must stop new submissions, drain queued tasks, then join.
-//  - The destructor must not destroy members a worker is still using, and
-//    must never let an exception escape.
-//  - A task that throws must not kill the worker or the pool.
-//  - submit() after shutdown() throws std::runtime_error.
-
-inline ThreadPool::ThreadPool(std::size_t workers) {
-    (void)workers;
-    throw std::logic_error("TODO: implement ThreadPool::ThreadPool");
-}
-
-inline ThreadPool::~ThreadPool() {
-    // TODO: graceful shutdown: stop accepting, drain queued tasks, join workers.
-}
-
-template <class F, class... Args>
-std::future<std::invoke_result_t<F, Args...>> ThreadPool::submit(F&& f, Args&&... args) {
-    (void)f;
-    ((void)args, ...);
-    throw std::logic_error("TODO: implement ThreadPool::submit");
-}
-
-inline void ThreadPool::shutdown() {
-    throw std::logic_error("TODO: implement ThreadPool::shutdown");
-}
-
-inline std::size_t ThreadPool::worker_count() const {
-    throw std::logic_error("TODO: implement ThreadPool::worker_count");
-}
-
 }  // namespace workpool
-

@@ -23,4 +23,4 @@ done
 build "$ROOT/docs" skills-index.tex
 echo "built docs/skills-index.pdf"
 
-find "$ROOT" -type f \( -name '*.aux' -o -name '*.log' -o -name '*.toc' -o -name '*.synctex.gz' -o -name '*.fls' -o -name '*.fdb_latexmk' \) -delete
+find "$ROOT" -type f \( -name '*.aux' -o -name '*.log' -o -name '*.toc' -o -name '*.synctex.gz' -o -name '*.fls' -o -name '*.fdb_latexmk' -o -name 'assignment.out' -o -name 'skills-index.out' \) -delete

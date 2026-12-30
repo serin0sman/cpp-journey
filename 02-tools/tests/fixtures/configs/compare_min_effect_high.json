@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "seed": 12345,
+  "decision": {"min_effect": 100, "alpha": 0.05},
+  "cases": [
+    {
+      "name": "metric_band",
+      "mode": "subprocess",
+      "warmup": 1,
+      "repetitions": 8,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_band.py", "20000000"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    }
+  ]
+}

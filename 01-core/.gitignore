@@ -1,0 +1,17 @@
+build/
+.cache/
+compile_commands.json
+*.o
+*.out
+
+# Python bytecode from the test helpers
+__pycache__/
+*.pyc
+.DS_Store
+
+# accidental precompiled headers if a .hpp is compiled directly
+include/quantity/dimensions
+include/quantity/quantity
+include/quantity/units
+include/quantity/parse
+include/quantity/io

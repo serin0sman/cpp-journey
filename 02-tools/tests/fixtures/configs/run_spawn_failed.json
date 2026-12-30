@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "missing_binary",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "wall_time"},
+      "command": ["/nonexistent/benchlab-no-such-binary-xyz"],
+      "timeout_ms": 1000
+    }
+  ]
+}

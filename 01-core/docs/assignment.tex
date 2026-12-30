@@ -1,5 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 \input{../../docs/tex/assignment-style.tex}
+\setlength{\emergencystretch}{2.5em}
 
 \definecolor{accent}{HTML}{1D4ED8}
 \renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 01 --- Core}
@@ -12,12 +13,12 @@
   {C++ Journey \textperiodcentered\ Assignment 01}
   {quantity: units that refuse to compile}
   {Module 01 \textperiodcentered\ CORE \textperiodcentered\ capstone: \texttt{quantity}}
-  {Scaffold level 4 (free design) \textperiodcentered\ Estimated effort 3--4 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
+  {Scaffold level 1 (guided) \textperiodcentered\ Estimated effort 3--4 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
 
 \glance
   {01 \textperiodcentered\ CORE}
   {\texttt{quantity} --- compile-time SI units and dimensional analysis}
-  {Level 4 (free): the driving question, scope, file budget and definition of done. You design the API, the architecture, the tests and the error messages.}
+  {Level 1 (guided): build presets, the type-level dimension algebra and unit catalog, a failing Catch2 + compile-fail acceptance suite and a standalone consumer example are provided. You implement the runtime quantities, literals, constraints and diagnostics, the parser, the formatter, the example and the design record.}
   {3--4 weeks}
   {A small units library: dimension algebra, units and literals, a quantity type, a unit parser with a defined error policy, compile-fail tests, a consumer example, an installed CMake package, and a README about error-message design}
 
@@ -37,13 +38,47 @@ a dimension, so arithmetic is checked at compile time: dividing a length by a ti
 velocity; adding a length fails to compile with a message a human can act on. Runtime work
 stays at zero: dimensions disappear into types, and the generated code is the same arithmetic
 you would have written by hand. A parser lets you construct values from text such as
-\texttt{9.81 m/s\^{}2}, with an error policy of your choosing.
+\texttt{9.81 m/s\^{}2}, with an explicit error policy.
 
-This is the first capstone --- the API-design one. Nothing is scaffolded beyond
-the question and the acceptance criteria: the type design, the error vocabulary, the module
-boundaries, the tests (including compile-fail tests), the packaging and the documentation are
-all yours. The scope is intentionally small: this is a craft project about doing a few things
-cleanly, not a competitor to an industrial units library.
+This is the first capstone --- the API-design one --- and the first rung of the scaffold
+ladder: \textbf{Level 1, guided}. The scaffold gives you the skeleton of the library and a
+failing acceptance suite: the type-level dimension algebra, the unit catalog, the public API
+with behaviour contracts, four layered CMake targets with presets and an installable package,
+26 Catch2 tests, 5 compile-fail cases with a runner, and a standalone consumer example. Your
+job is to make the semantics real: literal conversions, arithmetic and comparisons, the
+compile-time constraints and their diagnostic wording, the parser, the formatter, the consumer
+formula and the design record. The public surface is small on purpose: this is a craft project
+about doing a few things cleanly, not a competitor to an industrial units library.
+
+\section{What is scaffolded --- and what is yours}
+
+The Level 1 scaffold is deliberately a skeleton with an autograder: you get files, contracts
+and tests, not a working library. The split is:
+
+\begin{center}
+\arrayrulecolor{linegray}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Area} & \textbf{Provided (read it, use it)} & \textbf{Yours (TODO in the code)} \\
+\midrule
+Dimensions & \texttt{dimensions.hpp}: named exponent tags, \texttt{Dimensions}, multiplication, division, integer powers, 7 base + 14 derived dimensions, \texttt{dimension\_name}, \texttt{dimension\_exponents} & Study it, keep the canonical form, extend the derived set and its compile-time tests if your physics needs more. \\
+Quantity & \texttt{quantity.hpp}: the class template, storage, constructors, \texttt{value()}, and every signature with its return dimension & All bodies: \texttt{from}/\texttt{in} scaling, arithmetic, scalar ops, compound assignment, \texttt{pow}, comparisons; the same-dimension and unit-dimension checks; the \texttt{static\_assert} wording; \texttt{constexpr}. \\
+Units \& literals & \texttt{units.hpp}: 24 unit tags with \texttt{dimension}/\texttt{ratio}/\texttt{symbol}, \texttt{unit\_info}, \texttt{kUnitCatalog}, and the literal signatures & The 24 literal definitions (one line each once \texttt{from} works); extend the catalog if you add units. \\
+Parser & \texttt{parse.hpp}: the grammar and error contract, \texttt{ParseError} (kind + position), \texttt{parse\_quantity<Dim>} with its dimension check and mismatch message & \texttt{detail::parse\_text} in \texttt{src/parse.cpp}: number/unit scanning, scale factors, every error kind, position and required wording. \\
+Formatter & \texttt{io.hpp} + \texttt{src/io.cpp}: the canonical-format contract, \texttt{operator<<}, \texttt{detail::unit\_expression} & \texttt{to\_string}: value formatting plus the unit suffix. \\
+Build \& package & \texttt{CMakeLists.txt}, \texttt{CMakePresets.json}, \texttt{cmake/quantityConfig.cmake.in}: four layered targets, install/export, Catch2 + CTest, the compile-fail runner and the consumer build check & Keep the layering; install and consume the package; make the example build and run. \\
+Tests & 26 Catch2 cases in \texttt{tests/}, five compile-fail cases + runner + \texttt{cases.json}, and a consumer build check & Make them all pass; add tests and at least one compile-fail case of your own; make the \texttt{constexpr} self-check compile. \\
+Consumer & \texttt{examples/}: a standalone CMake project, \texttt{hubble.cpp} starter with the \texttt{H0} expression and expected output & Compute \texttt{t\_H = 1 / H0}, print the three lines, and run it. \\
+Design record & \texttt{docs/decisions.md} prompt sheet & Fill it in as you decide. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+At the start, \texttt{ctest --preset debug} reports \textbf{24 of 32 tests failing}: 21 Catch2
+cases throw \texttt{TODO} exceptions, and 3 compile-fail cases currently \emph{compile} because
+the scaffold's operators and \texttt{in<Unit>} are unconstrained. The remaining 5 Catch2 cases,
+2 compile-fail cases and the consumer build check pass. If a test fails for any other reason,
+treat it as a scaffold bug and report it.
 
 \section{What you deliver}
 
@@ -53,31 +88,34 @@ cleanly, not a competitor to an industrial units library.
 \toprule
 \textbf{Deliverable} & \textbf{Expected form} \\
 \midrule
-Dimension algebra & Compile-time dimensions with integer exponents and a scale factor (e.g.\ \texttt{std::ratio}); composition under multiplication, division and integer powers. \\
-Quantity type & A value type carrying a dimension; arithmetic, comparisons and explicit conversions; no implicit lossy conversions; zero runtime dimension bookkeeping. \\
-Units \& literals & About 20 SI units and at least 8 derived dimensions; user-defined literals such as \texttt{\_m}, \texttt{\_s}, \texttt{\_kg}; clean spelling of derived units. \\
-Parser & \texttt{parse\_quantity("9.81 m/s\^{}2")} (or equivalent) with a defined error policy: \texttt{std::expected}, exceptions, or an explicit result type. Malformed and unknown units are reported clearly. \\
-Compile-fail tests & Tests that verify that incompatible operations fail to compile, and (better) that the diagnostic is legible; for example via \texttt{static\_assert} checks in a dedicated target or a scripted \texttt{try\_compile}. \\
-Consumer example & A small program that computes a real formula in SI units (e.g.\ Hubble time or cosmic matter density), using the installed package. \\
-CMake package & An exported target that a consumer project can find and link; internal components separated into at least three targets (e.g.\ dimensions, units, IO+parse). \\
-Error-message documentation & README shows two example diagnostics and explains how a user should read and fix them. \\
+Dimension algebra & Compile-time dimensions with integer exponents and \texttt{std::ratio} scale factors; composition under multiplication, division and integer powers. The algebra and unit tags are provided; keep them canonical and extend the derived set if needed. \\
+Quantity type & A value type carrying a dimension; arithmetic, comparisons and explicit conversions; no implicit lossy conversions; zero runtime dimension bookkeeping. You implement \texttt{from}/\texttt{in}, the operators, \texttt{pow} and the compatibility checks. \\
+Units \& literals & About 20 SI units and at least 8 derived dimensions; user-defined literals such as \texttt{\_m}, \texttt{\_s}, \texttt{\_kg}; clean spelling of derived units. The scaffold ships 24 units, 14 derived dimensions and the literal stubs; you implement the 24 literal definitions. \\
+Parser & \texttt{parse\_quantity<Dim>("9.81 m/s\^{}2")} with the scaffold's exception policy: \texttt{ParseError} carrying a kind, a byte position and a message. Malformed, unknown and mismatched dimensions are reported clearly. The grammar and dimension check are provided; you implement \texttt{detail::parse\_text}. \\
+Compile-fail tests & Tests that verify incompatible operations fail to compile and that the diagnostic is legible. Five cases and a runner are provided; make them pass (failure and wording) and add at least one case of your own. \\
+Consumer example & A small program that computes a real formula in SI units (the Hubble time), using the installed package only. The starter and its own CMake project are provided; you complete the formula and run it. \\
+CMake package & An exported \texttt{quantity::quantity} target that a consumer can find and link; internal components separated into the four provided targets (dimensions, units, IO+parse, consumer-facing umbrella). Verify it with the consumer. \\
+Error-message documentation & The README shows two real diagnostics (one compiler, one parser) and explains how a user should read and fix them. Replace the placeholder section. \\
+Design record & \texttt{docs/decisions.md} records your choices: representation, constraints, error policy, grammar, formatting, tests changed. \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \section{Requirements}
 
+\begingroup\sloppy
 \begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
-\item \textbf{Dimension algebra.} Dimensions are types. Support integer exponents (positive, negative, zero), multiplication, division and integer power. A scale factor may use \texttt{std::ratio} (or an equivalent compile-time representation). ``Integer powers only'' is a deliberate scope limit; no runtime dimension system.
-\item \textbf{The quantity type.} A quantity stores a value and a dimension. Support addition and subtraction only between compatible dimensions; multiplication and division produce the composed dimension; comparisons only between compatible dimensions. Conversions between units of the same dimension are explicit and lossless in meaning; implicit conversions that lose information must not compile.
-\item \textbf{Readable compile-time diagnostics.} Incompatible operations fail at compile time. The failure must be understandable in terms of the units involved (``cannot add \texttt{Length} and \texttt{Time}''), not merely a deep template trace. Concepts, constraints and \texttt{static\_assert} are all fair game; the error wording is part of the deliverable.
-\item \textbf{Units and literals.} Provide about 20 SI units and at least 8 derived dimensions. Units cover prefixes where useful; literals cover the common base quantities. The library should make \texttt{10.0\_m / 2.0\_s} readable and \texttt{10.0\_m + 2.0\_s} impossible.
-\item \textbf{Parsing.} Accept numeric values followed by a unit expression (multiplication, division, integer exponents). The grammar and rejection rules are yours, but must be documented. The error policy is explicit and consistent: an unknown unit, a malformed exponent, or a dimension that does not match the expected type must produce an actionable result, never silently coerce.
-\item \textbf{Zero runtime cost.} Arithmetic on quantities must compile to the same instructions as arithmetic on the underlying scalar; no runtime tag or lookup. \texttt{constexpr} should work where it reasonably can. A quick assembly or benchmark check in the README is welcome, not required.
-\item \textbf{Architecture and packaging.} Keep the library small and layered: dimensions, units, quantity, parse/IO. Build it as at least three internal targets and export one consumer-facing target with install rules. A consumer project outside the repository must build against the installed package.
-\item \textbf{Tests.} At least 90\% line coverage of the code you write; unit tests for algebra, conversions, literals and arithmetic; round-trip conversion tests within tolerance; compile-fail tests; negative parser tests; a consumer test. Compiler warnings clean.
-\item \textbf{Constraints.} C++20; standard library only; integer powers only; no runtime dimension system; roughly 3--5 headers plus an optional \texttt{parse.cpp}; keep it small.
+\item \textbf{Dimension algebra.} Dimensions are types. The scaffold provides the type-level algebra in \texttt{dimensions.hpp}: integer exponents (positive, negative, zero), multiplication, division and integer power, with base and derived dimension aliases; unit tags carry \texttt{std::ratio} scale factors. Use the canonical representation everywhere, keep integer powers as the scope limit, and extend the alias list (and its compile-time tests) if your physics needs dimensions beyond the starter set. No runtime dimension system.
+\item \textbf{The quantity type.} A quantity stores a value and a dimension. Implement \texttt{from<Unit>} and \texttt{in<Unit>}, addition and subtraction only between compatible dimensions, dimension-composing multiplication and division, scalar arithmetic, integer powers, comparisons only between compatible dimensions, and compound assignment. Conversions between units of the same dimension are explicit and lossless in meaning; implicit conversions that lose information must not compile. Mark operations \texttt{constexpr} where C++20 allows.
+\item \textbf{Readable compile-time diagnostics.} Incompatible operations fail at compile time. The scaffold deliberately leaves the operators and \texttt{from}/\texttt{in} unconstrained, so three compile-fail cases fail at the start; add \texttt{static\_assert} or constrained overloads so those operations are rejected, and make the failure understandable in terms of the units or dimensions involved (``cannot add \texttt{Length} and \texttt{Time}''), not merely a deep template trace. The expected substrings in \texttt{tests/compile\_fail/cases.json} are the minimum wording; suggested \texttt{static\_assert} messages are in the TODOs. The error wording is part of the deliverable.
+\item \textbf{Units and literals.} The scaffold ships 24 unit tags (the seven SI base units, common prefixed units and eight named derived units), 14 derived dimensions and \texttt{kUnitCatalog}. Implement the 24 literal stubs so every literal produces its SI value through \texttt{from<Unit>}; literals cover the common base and derived quantities. Add units or literals if your physics needs them, keeping symbols unique and \texttt{kUnitCatalog} in sync. The library makes \texttt{10.0\_m / 2.0\_s} readable and \texttt{10.0\_m + 2.0\_s} impossible. Conversions must round-trip within tolerance.
+\item \textbf{Parsing.} Accept numeric values followed by a unit expression (multiplication, division, integer exponents) under the grammar documented in \texttt{parse.hpp}. Implement \texttt{quantity::detail::parse\_text} in \texttt{src/parse.cpp}; \texttt{parse\_quantity<Dim>} already checks the parsed dimension against \texttt{Dim}. The error policy is fixed by the scaffold: throw \texttt{ParseError} with a \texttt{ParseErrorKind}, a byte \texttt{position()} and a message containing the required words. Unknown units, malformed numbers or exponents, trailing input and dimension mismatches must produce an actionable result, never silently coerce. Do not weaken the dimension check.
+\item \textbf{Zero runtime cost.} Arithmetic on quantities must compile to the same instructions as arithmetic on the underlying scalar; no runtime tag or lookup; \texttt{sizeof(Quantity<Dim, Rep>)} equals \texttt{sizeof(Rep)} for standard-layout \texttt{Rep}. \texttt{constexpr} should work where it reasonably can: the scaffold stubs are deliberately non-\texttt{constexpr} because they throw, so mark the operations and literals \texttt{constexpr} when you implement them, and make the commented self-check in \texttt{tests/test\_quantity.cpp} compile. A quick assembly or benchmark check in the README is welcome, not required.
+\item \textbf{Architecture and packaging.} Keep the provided one-directional layering: \texttt{quantity\_dimensions} $\rightarrow$ \texttt{quantity\_units} $\rightarrow$ \texttt{quantity\_io} (parse + format) $\rightarrow$ the consumer-facing \texttt{quantity} target. The umbrella target is installed and exported as \texttt{quantity::quantity}. \texttt{examples/} is a standalone CMake project that must configure and build against the installed package only; complete it and run it. Keep internal helpers (\texttt{detail::parse\_text}, \texttt{detail::unit\_expression}) out of client code.
+\item \textbf{Tests.} The scaffold provides a 26-case Catch2 suite, a 5-case compile-fail runner with wording checks, and a consumer build check. Make all of them pass in \texttt{debug}, \texttt{release}, \texttt{asan} and \texttt{tsan}; add tests for anything you add (extra units, diagnostics, edge cases); reach at least 90\% line coverage of the code you write; add at least one compile-fail case of your own; keep compiler warnings clean.
+\item \textbf{Constraints.} C++20; standard library only; integer powers only; no runtime dimension system; keep the layout small (five headers plus two small \texttt{.cpp} files); the only external dependencies are Catch2 (tests) and Python 3 (the compile-fail runner and consumer check). Do not add new libraries.
 \end{enumerate}
+\endgroup
 
 \section{Milestones}
 
@@ -87,10 +125,10 @@ Error-message documentation & README shows two example diagnostics and explains 
 \toprule
 \textbf{Week} & \textbf{Goal} & \textbf{Checkpoint} \\
 \midrule
-1 & Dimension algebra and quantity core & Type-level dimensions compose; quantity arithmetic and constraints work; unit tests for algebra. \\
-2 & Units, literals, conversions & About 20 units and the derived set; literals; explicit conversions; conversion round-trips tested. \\
-3 & Parser and error policy & Parser handles numbers, units, products, quotients and integer powers; malformed inputs produce actionable errors; compile-fail tests in place. \\
-4 & Package, consumer, docs & Exported CMake package; external consumer builds; README with error-message walkthrough; final tests and cleanup. \\
+1 & Orientation, literals, conversions & Read the headers and the failing tests; implement the 24 literals and \texttt{from}/\texttt{in}; the unit, literal and conversion cases are green. \\
+2 & Quantity semantics and diagnostics & Arithmetic, scalar ops, \texttt{pow}, comparisons and compound assignment; add the same-dimension and unit-dimension checks; the quantity cases and all five compile-fail cases pass. \\
+3 & Parser and formatter & Implement \texttt{parse\_text} and \texttt{to\_string}; cover every error kind, position and wording; format$\rightarrow$parse round-trips; every Catch2 case is green. \\
+4 & Consumer, docs and hardening & Finish \texttt{hubble.cpp} and run it; verify install/consumer build; fill \texttt{decisions.md}; write the README diagnostics; add a compile-fail case and tests; \texttt{constexpr} self-check; coverage; all presets clean. \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -98,24 +136,26 @@ Error-message documentation & README shows two example diagnostics and explains 
 \section{Acceptance criteria}
 
 \begin{donebox}
-The library is small and coherent, the API is documented, at least 90\% of the written code is covered by tests, compile-fail tests pass, conversions round-trip within tolerance, a consumer project builds against the installed package, and the README shows two real compiler/parser diagnostics with an explanation of how to read them.
+The Catch2 suite, the compile-fail suite and the consumer build check pass in \texttt{debug}, \texttt{release}, \texttt{asan} and \texttt{tsan}; the consumer example builds against the installed package and prints the Hubble time; at least 90\% of the code you write is covered by tests; compiler warnings are clean; the README shows two real diagnostics with an explanation of how to read them; \texttt{docs/decisions.md} records the design choices.
 \end{donebox}
 
 \begin{checklist}
-\item Incompatible addition/subtraction/comparison fails to compile; the diagnostic names the units involved.
-\item Multiplying/dividing quantities yields the correct dimension; integer powers compose correctly.
+\item Incompatible addition, subtraction, comparison and unit conversion fail to compile; the diagnostic names the units or dimensions involved; the five scaffold compile-fail cases pass and at least one added case is in place.
+\item Multiplying and dividing quantities yields the correct dimension; integer powers compose correctly, including negative and zero exponents.
 \item Around 20 SI units, at least 8 derived dimensions, and the literals are available and tested.
 \item Explicit conversions work and round-trip within tolerance; implicit lossy conversions are rejected.
-\item Parser handles valid unit expressions and rejects malformed or unknown units with an actionable message; the error policy is documented and tested.
-\item Compile-fail tests check both failure and (where practical) message quality.
-\item A consumer project outside the repository builds against the installed CMake package.
-\item 90\%+ coverage; compiler warnings clean; README explains two example diagnostics and how to read them.
+\item The parser handles valid unit expressions and rejects unknown units, malformed numbers/exponents, trailing input and dimension mismatches with a \texttt{ParseError} carrying the documented kind, position and actionable message; the exception policy is documented and tested.
+\item Compile-fail tests check both failure and message quality.
+\item A consumer project builds against the installed CMake package, and the example runs and prints the Hubble time.
+\item 90\%+ coverage; compiler warnings clean; the README explains two real diagnostics; the \texttt{constexpr} self-check compiles; all presets pass.
 \end{checklist}
 
 \section{Skills index --- before you start}
 
 This is the C++-craft capstone: templates, concepts, value semantics, error design, API design
-and packaging. \textbf{Assumes only Module 01 (CORE)} --- it is the from-scratch entry point. Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
+and packaging. \textbf{Assumes only Module 01 (CORE)} --- it is the from-scratch entry point and
+carries the Level 1 guided scaffold. Node IDs refer to the skill tree
+(\texttt{roadmap/cpp-skill-tree.md}).
 
 \begin{center}
 \arrayrulecolor{linegray}
@@ -139,44 +179,56 @@ CORE-3 & Compilation model & \help \\
 \subsection*{Self-check}
 
 \begin{checklist}
-\item I can write a class or function template and a \texttt{static\_assert}, and read the resulting compiler error.
+\item I can read a class/function template and a \texttt{static\_assert}, and explain why the resulting compiler error does or does not mention the units involved.
 \item I can write a concept or constraint (or learn it quickly) and explain why it produces a better diagnostic.
 \item I can explain value semantics: copying, moving, and why a quantity should be cheap to pass by value or reference.
-\item I can choose between exceptions and a result type, and justify the choice in terms of the caller's needs.
+\item I can choose between exceptions and a result type, and justify the scaffold's choice in terms of the caller's needs.
 \item I can convert a physical formula into SI units and check its dimensions by hand.
-\item I can build and install a CMake library target and consume it from another project (or will learn in this module).
+\item I can build and install a CMake library target and consume it from another project (the scaffold and its consumer test are the starting point).
 \end{checklist}
 
 \subsection*{What you will learn and earn}
 
-CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9. The capstone also touches basic testing, style and packaging habits that Module 02 (TOOLS) formalizes, and reinforces DOM-1.
+CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9. The capstone also touches basic
+testing, style and packaging habits that Module 02 (TOOLS) formalises, and reinforces DOM-1.
+The guided scaffold gives you a head start on the build, packaging and type-level machinery;
+you still earn the nodes by implementing the semantics, constraints, diagnostics, parser,
+consumer and documentation.
 
 \section{Rules, hints \& submission}
 
 \begin{rulebox}
 \begin{itemize}
-\item Design the API before the implementation. Write the usage you want to see in the README first; then make it compile.
-\item No scaffold means no excuses for scope creep. Integer powers, a fixed small unit set, and no runtime dimension system are features.
-\item The error message is a deliverable. Treat a confusing template diagnostic as a bug.
+\item The scaffold is the spec, but not the ceiling. Keep the provided layout, targets and contracts; extend the unit set or add tests as needed. Changing an existing test or \texttt{cases.json} expectation is a design decision --- record it in \texttt{docs/decisions.md}.
+\item Read the failing test and the header contract before implementing. Write the choices you want to be able to defend in \texttt{decisions.md} as you go.
+\item The error message is a deliverable. Treat a confusing template diagnostic as a bug; the compile-fail wording in \texttt{cases.json} is the minimum.
 \item Compile-fail tests must be real tests, run automatically; a comment saying ``this should not compile'' is not a test.
-\item Keep the public surface small; do not leak internal dimension representations unless they are part of the API.
+\item Keep the public surface small; do not leak \texttt{detail::} helpers into client code.
+\item No skipped tests, no sleep-based fixes, no new \texttt{-Wno-*} flags to silence warnings in your code. (The one pre-existing suppression is a Clang-only workaround for Catch2's \texttt{\_\_COUNTER\_\_} macro.)
+\item Integer powers, a fixed small unit set and no runtime dimension system are features, not limitations.
 \item Commit in small steps; CI green; no build output in git.
 \end{itemize}
 \end{rulebox}
 
 \textbf{Hints (not solutions).}
 \begin{itemize}
-\item A dimension can be represented as a type-level list or tuple of exponents keyed by base dimensions; \texttt{std::ratio} gives you integer scaling with overflow checking at compile time.
-\item Concepts are for readable constraints (``quantity with a length dimension''), while \texttt{static\_assert} can improve the message inside a failing function. Combine them.
-\item For the parser, write the grammar down before coding: number, unit atom, product, quotient, integer exponent. Decide how whitespace and invalid characters are handled.
-\item Choose one error policy and apply it everywhere. If you return \texttt{std::expected}, make the error type informative (expected dimension vs parsed dimension, unknown unit name, position).
-\item Keep the consumer example genuinely separate (its own CMake project). Installation and export bugs hide until another project tries to use the package.
-\item Compile-fail testing is easiest with small translation units asserted by a script or \texttt{try\_compile} in CMake; check the message contains the unit names.
+\item Dimensions: the named exponent tags (\texttt{LengthExp<1>}, \texttt{TimeExp<1>}, \dots) are what put dimension names into compiler diagnostics. Build dimensions only through the aliases and composition helpers so the canonical form is preserved.
+\item Constraints: suggested \texttt{static\_assert} messages are in the TODOs in \texttt{quantity.hpp}; \texttt{cases.json} lists the substrings the runner requires. \texttt{operator<=>} supplies \texttt{<}, \texttt{<=}, \texttt{>}, \texttt{>=}; \texttt{operator==} supplies \texttt{!=}. Both need the same-dimension check.
+\item Literals: once \texttt{from<Unit>} works, each literal is a one-liner. Remember UDLs bind tightly: write \texttt{(1.0\_m).in<Meter>()}, not \texttt{1.0\_m.in<Meter>()}.
+\item Conversions: multiply before dividing (\texttt{value * num / den} for \texttt{from}, \texttt{value * den / num} for \texttt{in}) so common values such as 100 cm $\rightarrow$ 1 m are exact. The ratio components are \texttt{std::intmax\_t}; cast them to \texttt{Rep}.
+\item Parser: write the grammar down before coding --- number, unit atom, product, quotient, integer exponent. Scan the number first (\texttt{std::from\_chars} on a double; watch the leading \texttt{+} and overflow), then loop over factors tracking the exponent array and a scale. Unit symbols are the longest run of letters, so \texttt{ms} is millisecond while \texttt{m s} is metre $\times$ second. Leave the dimension check in \texttt{parse\_quantity<Dim>}.
+\item Error positions: unknown unit = start of the symbol; malformed exponent = first character after \texttt{\^{}}; unexpected token = offending byte (or end of input for a missing factor); invalid number = start of the number. The all-whitespace and empty cases are specified in \texttt{parse.hpp}.
+\item Formatting: \texttt{to\_string} is a default \texttt{std::ostringstream} value plus the non-empty result of \texttt{detail::unit\_expression}. The output deliberately re-parses; the round-trip test checks it.
+\item Compile-fail runner: read its failure line. ``The translation unit COMPILED'' means a constraint/static\_assert is missing; ``missing the expected wording'' means the rejection works but the message is not legible enough.
+\item Consumer: the \texttt{H0} expression is already in \texttt{hubble.cpp}; \texttt{1.0 / h0} gives a time; dividing \texttt{t\_hubble.in<Year>()} by \texttt{1.0e9} gives Gyr. Install and consume by hand with the commands in the README, or let \texttt{consumer\_example\_builds} do the build.
+\item Constexpr: the stubs are non-\texttt{constexpr} only because they throw. Once an operation is real, mark it \texttt{constexpr}; then uncomment the self-check in \texttt{tests/test\_quantity.cpp}.
 \end{itemize}
 
 \textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
-commit \texttt{module-01}. The accepted state is: tests (including compile-fail) pass, the
-consumer example builds against the installed package, and the README shows the diagnostics
-you are proud of.
+commit \texttt{module-01}. The accepted state is: the 26 Catch2 tests, the compile-fail cases
+(including wording, with at least one added case) and the consumer build check pass in
+\texttt{debug}, \texttt{release}, \texttt{asan} and \texttt{tsan}; \texttt{./build/examples/hubble}
+prints the Hubble time; the README shows two real diagnostics; \texttt{docs/decisions.md} is
+filled in.
 
 \end{document}

@@ -4,6 +4,11 @@
 #include <optional>
 #include <stdexcept>
 
+// Contract level: this header declares the public API and its behavior contract.
+// There are no stub definitions --- implementing every declared operation, and
+// choosing the private state behind it, is your work. The tests in
+// tests/test_bounded_queue.cpp are the detailed spec.
+
 namespace workpool {
 
 /// A fixed-capacity, thread-safe, multi-producer/multi-consumer queue.
@@ -43,70 +48,7 @@ public:
     std::size_t capacity() const;
 
 private:
-    // TODO: add your storage and synchronization here.
-    // You decide: mutex + one or two condition variables, deque vs ring buffer,
-    // how values are moved in and out. Write the choice in docs/decisions.md.
+    // Your private state goes here; the tests only use the public API above.
 };
 
-// ============================ implement below ============================
-// Replace each stub with a real implementation. The stubs throw so the test
-// suite fails until you start.
-//
-// Things to get right:
-//  - Always re-check the predicate in a loop around condition_variable::wait;
-//    wakes can be spurious.
-//  - close() must wake BOTH blocked producers and blocked consumers.
-//  - A blocked push() that is woken by close() returns false without enqueuing.
-//  - pop() on a closed-but-non-empty queue returns remaining items first.
-//  - size()/capacity()/closed() must not race with the other methods.
-
-template <class T>
-BoundedQueue<T>::BoundedQueue(std::size_t capacity) {
-    (void)capacity;
-    throw std::logic_error("TODO: implement BoundedQueue::BoundedQueue");
-}
-
-template <class T>
-bool BoundedQueue<T>::push(T value) {
-    (void)value;
-    throw std::logic_error("TODO: implement BoundedQueue::push");
-}
-
-template <class T>
-bool BoundedQueue<T>::try_push(T value) {
-    (void)value;
-    throw std::logic_error("TODO: implement BoundedQueue::try_push");
-}
-
-template <class T>
-std::optional<T> BoundedQueue<T>::pop() {
-    throw std::logic_error("TODO: implement BoundedQueue::pop");
-}
-
-template <class T>
-std::optional<T> BoundedQueue<T>::try_pop() {
-    throw std::logic_error("TODO: implement BoundedQueue::try_pop");
-}
-
-template <class T>
-void BoundedQueue<T>::close() {
-    throw std::logic_error("TODO: implement BoundedQueue::close");
-}
-
-template <class T>
-bool BoundedQueue<T>::closed() const {
-    throw std::logic_error("TODO: implement BoundedQueue::closed");
-}
-
-template <class T>
-std::size_t BoundedQueue<T>::size() const {
-    throw std::logic_error("TODO: implement BoundedQueue::size");
-}
-
-template <class T>
-std::size_t BoundedQueue<T>::capacity() const {
-    throw std::logic_error("TODO: implement BoundedQueue::capacity");
-}
-
 }  // namespace workpool
-

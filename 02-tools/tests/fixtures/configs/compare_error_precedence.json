@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "metric_band",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 8,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_band.py", "20000000"],
+      "cwd": "../workloads",
+      "timeout_ms": 5000
+    },
+    {
+      "name": "slow",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "wall_time"},
+      "command": ["python3", "sleeper.py", "10"],
+      "cwd": "../workloads",
+      "timeout_ms": 250
+    }
+  ]
+}

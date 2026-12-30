@@ -1,0 +1,9 @@
+build/
+.cache/
+compile_commands.json
+*.o
+*.out
+.DS_Store
+
+# local benchmark/perf scratch output; keep committed results under benchmarks/
+benchmarks/*.tmp

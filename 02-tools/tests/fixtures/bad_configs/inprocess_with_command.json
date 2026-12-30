@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "ok",
+      "mode": "inprocess",
+      "callable": "some_callable",
+      "warmup": 0,
+      "repetitions": 1,
+      "metric": {"source": "wall_time"},
+      "command": ["true"]
+    }
+  ]
+}

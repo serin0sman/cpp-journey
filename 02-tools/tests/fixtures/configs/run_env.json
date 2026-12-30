@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "env_case",
+      "mode": "subprocess",
+      "warmup": 0,
+      "repetitions": 2,
+      "metric": {"source": "stdout", "unit": "ns"},
+      "command": ["python3", "emit_env.py"],
+      "cwd": "../workloads",
+      "env": {"BENCHLAB_EMIT": "12345"},
+      "timeout_ms": 5000
+    }
+  ]
+}
