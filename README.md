@@ -8,14 +8,16 @@ The roadmap itself (skill tree, capstone questions, acceptance criteria) is kept
 
 Suggested order: **CONCURRENCY → TOOLS → MACHINE → CORE → DOMAIN → SIDE** (optional).
 
+The folders are numbered in that order, so the active module is always `01-…` and the optional one is `06-…`:
+
 | Order | Module | Capstone | What it is | Status |
 |---|---|---|---|---|
-| 1 | [`concurrency/`](concurrency/README.md) | `workpool` + `parfarm` | bounded queue, thread pool, lock-free ring buffer, parallel job runner | **active** — Level 1 scaffold, 18 failing tests |
-| 2 | [`tools/`](tools/README.md) | `benchlab` | benchmark runner + statistical regression detector | not started |
-| 3 | [`machine/`](machine/README.md) | `minigemm` | cache-blocked SIMD matrix multiply + roofline | not started |
-| 4 | [`core/`](core/README.md) | `quantity` | compile-time SI units & dimensional analysis | not started |
-| 5 | [`domain/`](domain/README.md) | `nbody` | validated N-body integrator | not started |
-| — | [`side/`](side/README.md) | `minihttpd` (optional) | sockets + parser + pool | not started |
+| 1 | [`01-concurrency/`](01-concurrency/README.md) | `workpool` + `parfarm` | bounded queue, thread pool, lock-free ring buffer, parallel job runner | **active** — Level 1 scaffold, 18 failing tests |
+| 2 | [`02-tools/`](02-tools/README.md) | `benchlab` | benchmark runner + statistical regression detector | not started |
+| 3 | [`03-machine/`](03-machine/README.md) | `minigemm` | cache-blocked SIMD matrix multiply + roofline | not started |
+| 4 | [`04-core/`](04-core/README.md) | `quantity` | compile-time SI units & dimensional analysis | not started |
+| 5 | [`05-domain/`](05-domain/README.md) | `nbody` | validated N-body integrator | not started |
+| — | [`06-side/`](06-side/README.md) | `minihttpd` (optional) | sockets + parser + pool | not started |
 
 ## Per-module layout
 
@@ -34,14 +36,14 @@ Each module is a self-contained CMake project: build and test from inside the mo
 ## Build and test the active module
 
 ```sh
-cd concurrency
+cd 01-concurrency
 cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug --output-on-failure   # 18 failures = the assignment
 ```
 
-In VS Code, open the module folder (`concurrency/`) so CMake Tools and clangd see its `CMakeLists.txt`; open `Cpp-Journey/` when you want to browse all modules.
+In VS Code, open the module folder (`01-concurrency/`) so CMake Tools and clangd see its `CMakeLists.txt`; open `Cpp-Journey/` when you want to browse all modules.
 
 ## Current focus
 
-**CONCURRENCY — Level 1:** implement `BoundedQueue<T>` and `ThreadPool` in `concurrency/include/workpool/` until all 18 tests pass in debug, release, ASan/UBSan and TSan.
+**CONCURRENCY — Level 1:** implement `BoundedQueue<T>` and `ThreadPool` in `01-concurrency/include/workpool/` until all 18 tests pass in debug, release, ASan/UBSan and TSan.
