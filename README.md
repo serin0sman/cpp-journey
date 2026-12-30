@@ -1,81 +1,47 @@
-# workpool — Concurrency capstone, Level 1 (guided scaffold)
+# Cpp Journey
 
-*C++ skill tree · CONCURRENCY module capstone · scaffold level 1 of 4*
+One monorepo for the C++ skill-tree journey: six modules, each a self-contained capstone project with its own `include/`, `src/`, `tests/`, `benchmarks/` and `docs/`.
 
-> **Driving question:** Can I run many independent jobs in one process across all cores with deterministic results and clean shutdown — correct under TSan and stress, and scaling near-linearly?
+The roadmap itself (skill tree, capstone questions, acceptance criteria) is kept separately in a private planning repo — this repo is the code.
 
-This repo is the first level of the scaffold ladder. Like a university assignment, you get the skeleton, behavior comments, build presets, and a **failing acceptance test suite** (your autograder). You write the implementation. Later capstones get less scaffolding and more design freedom.
+## Modules
 
-## What is already here
+Suggested order: **CONCURRENCY → TOOLS → MACHINE → CORE → DOMAIN → SIDE** (optional).
 
-| Path | What it is |
-|---|---|
-| `include/workpool/bounded_queue.hpp` | `BoundedQueue<T>` API + behavior contract + `TODO` stubs that throw |
-| `include/workpool/thread_pool.hpp` | `ThreadPool` API + behavior contract + `TODO` stubs that throw |
-| `tests/test_bounded_queue.cpp` | The spec for the queue: FIFO, blocking, close, move-only, MPMC stress |
-| `tests/test_thread_pool.cpp` | The spec for the pool: futures, exceptions, move-only, shutdown, drain, parallelism |
-| `CMakeLists.txt`, `CMakePresets.json` | `debug`, `release`, `asan` (ASan+UBSan), `tsan` presets |
-| `docs/decisions.md` | Prompt sheet you fill in as you make design choices |
+| Order | Module | Capstone | What it is | Status |
+|---|---|---|---|---|
+| 1 | [`concurrency/`](concurrency/README.md) | `workpool` + `parfarm` | bounded queue, thread pool, lock-free ring buffer, parallel job runner | **active** — Level 1 scaffold, 18 failing tests |
+| 2 | [`tools/`](tools/README.md) | `benchlab` | benchmark runner + statistical regression detector | not started |
+| 3 | [`machine/`](machine/README.md) | `minigemm` | cache-blocked SIMD matrix multiply + roofline | not started |
+| 4 | [`core/`](core/README.md) | `quantity` | compile-time SI units & dimensional analysis | not started |
+| 5 | [`domain/`](domain/README.md) | `nbody` | validated N-body integrator | not started |
+| — | [`side/`](side/README.md) | `minihttpd` (optional) | sockets + parser + pool | not started |
 
-Running the tests right now should fail: every stub throws `std::logic_error("TODO: ...")`. That's the intended starting state.
+## Per-module layout
 
-## What you implement
+```
+<module>/
+├── README.md           # driving question, scope, definition of done
+├── include/<project>/  # public headers
+├── src/                # implementation (.cpp) where needed
+├── tests/              # acceptance tests (the autograder)
+├── benchmarks/         # performance work
+└── docs/               # design decisions and notes
+```
 
-1. **`BoundedQueue<T>`** — a fixed-capacity, thread-safe queue. The exact contract is in the header and encoded in the tests.
-2. **`ThreadPool`** — fixed workers, `submit` returning `std::future`, exception propagation, move-only tasks, graceful `shutdown()`, draining destructor.
+Each module is a self-contained CMake project: build and test from inside the module folder. Scaffolding fades as you go — `concurrency` starts with a full scaffold (stubs + failing tests + presets); later modules get less until you design the API, architecture and tests yourself.
 
-Everything is header-only right now. You may keep it that way or add a `.cpp`; either is fine. Do **not** change the tests without recording why in `docs/decisions.md` — the tests are the win condition.
-
-## Build and test
-
-First configure downloads Catch2 (a few MB, needs network once):
+## Build and test the active module
 
 ```sh
+cd concurrency
 cmake --preset debug
 cmake --build --preset debug
-ctest --preset debug --output-on-failure
+ctest --preset debug --output-on-failure   # 18 failures = the assignment
 ```
 
-Other presets:
+In VS Code, open the module folder (`concurrency/`) so CMake Tools and clangd see its `CMakeLists.txt`; open `Cpp-Journey/` when you want to browse all modules.
 
-```sh
-cmake --preset asan   && cmake --build --preset asan   && ctest --preset asan   --output-on-failure
-cmake --preset tsan   && cmake --build --preset tsan   && ctest --preset tsan   --output-on-failure
-cmake --preset release && cmake --build --preset release && ctest --preset release --output-on-failure
-```
+## Current focus
 
-Each Catch2 test case is a separate CTest test with a 120 s timeout. A deadlock is a bug: CTest will kill the test and report the timeout.
-
-## Rules of the assignment
-
-1. **Write the implementation yourself.** Use docs and references for API knowledge, not full solutions. Once tests pass, use an assistant as a reviewer — not as the author.
-2. **Read the failing test first**, then the header contract. The tests are the exact spec.
-3. Get one test green at a time. Re-run the suite after every change.
-4. No sleeps to "fix" races, no skipped tests, no `-Wno-*` to silence warnings.
-5. Fill in `docs/decisions.md` as you go — especially the queue's close semantics and the pool's shutdown order.
-6. If it passes in debug but fails in `release`, or only fails sometimes, it's a bug, not luck.
-
-### Hints (not solutions)
-
-- Queue: decide what state the mutex protects; which predicate each blocked waiter checks; why a `while` loop around a condition-variable wait is required; what `close()` must wake.
-- Pool: the task representation must hold move-only callables (think `std::move_only_function` or a wrapped `std::packaged_task`); decide what `shutdown()` does before joining; think about destruction order of members and about a worker seeing a closed queue.
-- The barrier test will hang if tasks never run concurrently — that is intentional.
-
-## Definition of done (Level 1)
-
-- [ ] All tests pass in `debug`
-- [ ] All tests pass in `release`
-- [ ] All tests pass in `asan` (ASan + UBSan, leak-checked)
-- [ ] All tests pass in `tsan` (ThreadSanitizer)
-- [ ] Zero compiler warnings
-- [ ] `docs/decisions.md` filled in for queue and pool
-- [ ] You can explain, without notes: close-wakeup semantics, spurious wakeups, move-only task handling, and shutdown/destructor ordering
-
-## Not scaffolded (you design these later)
-
-- **Week 3:** benchmarks (`submit` overhead vs task size, throughput vs thread count, false sharing).
-- **Week 4:** lock-free `SpscRingBuffer<T>`.
-- **Weeks 5–6:** `parfarm` — N independent jobs, deterministic seeding, cancellation, pinning, scaling report.
-
-Those are deliberately left blank: fading the scaffold is the point.
-
+**CONCURRENCY — Level 1:** implement `BoundedQueue<T>` and `ThreadPool` in `concurrency/include/workpool/` until all 18 tests pass in debug, release, ASan/UBSan and TSan.

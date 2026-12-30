@@ -1,3 +1,4 @@
+# build output
 build/
 .cache/
 compile_commands.json
@@ -5,3 +6,5 @@ compile_commands.json
 *.out
 .DS_Store
 
+# private planning repo, nested locally; never part of this repo
+roadmap/
