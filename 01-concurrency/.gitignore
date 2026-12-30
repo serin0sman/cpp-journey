@@ -5,3 +5,6 @@ compile_commands.json
 *.out
 .DS_Store
 
+# accidental precompiled headers if a .hpp is compiled directly
+include/workpool/bounded_queue
+include/workpool/thread_pool
