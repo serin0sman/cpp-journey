@@ -2,6 +2,8 @@
 
 *C++ skill tree · CONCURRENCY module capstone · scaffold level 1 of 4*
 
+**Sequence:** Module 04 of 06 — assumes modules 01–04; current entry point (guided scaffold).
+
 **Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
 
 > **Driving question:** Can I run many independent jobs in one process across all cores with deterministic results and clean shutdown — correct under TSan and stress, and scaling near-linearly?

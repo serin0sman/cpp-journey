@@ -16,10 +16,10 @@
 
 \glance
   {03 \textperiodcentered\ MACHINE}
-  {\texttt{minigemm} --- a cache-blocked, SIMD, threaded matrix multiply with a roofline story}
+  {\texttt{minigemm} --- a cache-blocked, SIMD matrix multiply with a roofline story}
   {Level 3: correctness oracle, benchmark harness and acceptance thresholds. No code skeleton: the API, kernels, dispatch and measurement narrative are yours.}
   {4--5 weeks}
-  {Correct GEMM with naive, blocked, SIMD and threaded stages; oracle tests; benchmark suite; roofline table; assembly notes; portable scalar fallback; README}
+  {Correct GEMM with naive, blocked and SIMD stages; oracle tests; benchmark suite; roofline table; assembly notes; portable scalar fallback; README; optional threading extension after Module 04}
 
 \begin{questionbox}
 How close to this machine's peak GFLOP/s can I push my own matrix multiply, and can I account for every remaining factor with a roofline, benchmarks, and the generated assembly?
@@ -30,9 +30,11 @@ How close to this machine's peak GFLOP/s can I push my own matrix multiply, and 
 Matrix multiplication is the kernel that scientific computing is built on, and it is the
 cleanest place to learn how close to hardware you can get. A naive triple loop leaves almost
 all of the machine idle: the matrix does not fit in cache, the compiler rarely produces the
-tightest inner loop, and only one core is doing the work. Making it fast is a sequence of
-measured steps --- cache blocking, packing, a register-blocked SIMD microkernel, and threading ---
-and each step should be justified by numbers, not by folklore.
+tightest inner loop, and one core is doing the work. Making it fast is a sequence of
+measured steps --- cache blocking, packing, and a register-blocked SIMD microkernel ---
+and each step should be justified by numbers, not by folklore. The required capstone is
+single-threaded; threading is an optional extension you can take after Module 04
+(CONCURRENCY), not a prerequisite for finishing this assignment.
 
 This is not a ``beat OpenBLAS'' assignment. The target is to become dangerous at performance
 work: to write the stages, measure each one, build a roofline argument, read the generated
@@ -52,13 +54,13 @@ kernels are organised, how portability is dispatched, and how the measurements a
 \toprule
 \textbf{Deliverable} & \textbf{Expected form} \\
 \midrule
-GEMM library & A header and implementation for \texttt{float} and \texttt{double}: naive, cache-blocked, packed/SIMD and threaded entry points (names and API your choice). \\
+GEMM library & A header and implementation for \texttt{float} and \texttt{double}: naive, cache-blocked and packed/SIMD entry points (names and API your choice). \\
 Correctness tests & Oracle-based tests across edge sizes (0, 1, odd, non-square, large) with tolerance; both precisions. \\
 Portability & AVX-512 path plus a scalar fallback, selected by compile-time or runtime dispatch; a forced-scalar build/test; no illegal instruction on a non-AVX-512 machine. \\
-Benchmark suite & Uses the provided harness; warmup, repetitions, median and spread; single-thread and 1--16 threads; \texttt{perf} counters; GFLOP/s and percentage of peak. \\
-Roofline analysis & Peak GFLOP/s model (cores $\times$ frequency $\times$ FMA width), memory-bandwidth bound, arithmetic intensity, and an explanation of the measured gap. \\
+Benchmark suite & Uses the provided harness; warmup, repetitions, median and spread; single-thread, pinned; \texttt{perf} counters; GFLOP/s and percentage of single-core peak. \\
+Roofline analysis & Single-core peak GFLOP/s model (frequency $\times$ FMA width $\times$ 2), memory-bandwidth bound, arithmetic intensity, and an explanation of the measured gap. \\
 Assembly notes & Inspection of the microkernel: FMAs, spills, register blocking, loop overhead; what you changed because of it. \\
-Comparison & OpenBLAS and/or Eigen at the same sizes, threads and machine, with versions and conditions stated. \\
+Comparison & OpenBLAS and/or Eigen at the same sizes, single-threaded, on the same machine, with versions and conditions stated. \\
 README & Design narrative, performance table, roofline table, assembly findings, limitations and commands to reproduce. \\
 \bottomrule
 \end{tabularx}
@@ -69,14 +71,16 @@ README & Design narrative, performance table, roofline table, assembly findings,
 \begin{enumerate}[label=\textbf{R\arabic*},leftmargin=2.3em]
 \item \textbf{Correctness.} Implement $C = A B$ for \texttt{float} and \texttt{double}. Cover zero dimensions, $1$, odd and non-square sizes, and at least one large size (e.g.\ $512\times512$ or bigger). Compare against the oracle within a stated tolerance; no undefined behaviour; do not assume $C$ aliases neither $A$ nor $B$ unless you document and test that restriction.
 \item \textbf{Portability.} The AVX-512 path must sit behind a guard or runtime dispatch, with a scalar fallback that produces the same answers. The project must build and pass its tests when the SIMD path is disabled, and it must not crash on a machine without AVX-512. State the CPU features each path needs.
-\item \textbf{Optimisation path.} Keep the naive triple loop as a reference. Add, in order: cache blocking and panel packing; a register-blocked SIMD microkernel; threading (OpenMP or your \texttt{workpool}). Measure at each stage and record what changed. Do not skip stages: the comparison between them is part of the deliverable.
-\item \textbf{Measurement.} Use the provided harness with warmup and repetitions; report median and spread. Pin the single-thread runs; report the thread count and how it was pinned for the scaling runs. Collect \texttt{perf stat} counters (cycles, instructions, IPC, cache misses, branch misses) and record the machine state where it matters (frequency, temperature, background load).
-\item \textbf{Roofline.} Derive the machine's peak from its specifications (cores, frequency, FMA units per core, two flops per FMA). Estimate the memory-bandwidth ceiling and the arithmetic intensity of GEMM. Compare the measured GFLOP/s of every stage against those bounds and explain the remaining gap (misses, packing overhead, thread imbalance, frequency, tails).
+\item \textbf{Optimisation path.} Keep the naive triple loop as a reference. Add, in order: cache blocking and panel packing; a register-blocked SIMD microkernel. Measure at each stage and record what changed. Do not skip stages: the comparison between them is part of the deliverable. (Threading is the optional extension below.)
+\item \textbf{Measurement.} Use the provided harness with warmup and repetitions; report median and spread. Pin the single-thread runs and state the core. Collect \texttt{perf stat} counters (cycles, instructions, IPC, cache misses, branch misses) and record the machine state where it matters (frequency, temperature, background load).
+\item \textbf{Roofline.} Derive the single-core peak from the machine's specifications (frequency, FMA units per core, two flops per FMA). Estimate the memory-bandwidth ceiling and the arithmetic intensity of GEMM. Compare the measured GFLOP/s of every stage against those bounds and explain the remaining gap (misses, packing overhead, frequency, tails).
 \item \textbf{Assembly.} Inspect the generated microkernel (\texttt{-S}, \texttt{objdump} or a compiler explorer). Identify the FMA instructions, register blocking, spills and loop overhead. If the assembly surprised you, say what you changed. This is evidence for the roofline explanation, not a separate essay.
-\item \textbf{Tests and tooling.} Oracle tests, sanitizers (ASan/UBSan; TSan if you thread your pool), clang-tidy, zero compiler warnings, and a CI workflow that builds and tests both precisions and the scalar path.
-\item \textbf{Comparison.} Benchmark OpenBLAS and/or Eigen on the same sizes, thread counts and machine. State versions, threading settings and whether you are comparing single-thread or multi-thread. Do not compare numbers collected under different conditions.
-\item \textbf{Constraints.} C++20; standard library plus intrinsics; OpenMP allowed; no copying an existing optimised BLAS implementation; no external linear-algebra library inside \texttt{minigemm} itself; scalar fallback required.
+\item \textbf{Tests and tooling.} Oracle tests, sanitizers (ASan/UBSan; TSan only if you take the optional threading extension), clang-tidy, zero compiler warnings, and a CI workflow that builds and tests both precisions and the scalar path.
+\item \textbf{Comparison.} Benchmark OpenBLAS and/or Eigen on the same sizes and machine, single-threaded. State versions, threading settings and conditions. Do not compare numbers collected under different conditions.
+\item \textbf{Constraints.} C++20; standard library plus intrinsics; no copying an existing optimised BLAS implementation; no external linear-algebra library inside \texttt{minigemm} itself; scalar fallback required. OpenMP is allowed only in the optional extension.
 \end{enumerate}
+
+\textbf{Optional extension (after Module 04 --- CONCURRENCY).} Add threading with OpenMP or your \texttt{workpool}, measure 1--16 threads with pinning, and extend the roofline discussion to the multi-core ceiling. This is how this capstone earns CONC-6; it is not part of the required single-thread acceptance.
 
 \section{Milestones}
 
@@ -89,8 +93,8 @@ README & Design narrative, performance table, roofline table, assembly findings,
 1 & Naive GEMM + oracle + baseline & Oracle passes all edge sizes; benchmark harness measures the naive kernel (single thread); baseline table recorded. \\
 2 & Cache blocking + packing & Blocked/packed version beats naive in the harness; \texttt{perf} shows the cache-miss story; documented block sizes and trade-offs. \\
 3 & SIMD microkernel + fallback & AVX-512 microkernel beats the blocked stage; scalar fallback passes the same oracle; portability check done. \\
-4 & Threading + roofline & Scaling table 1--16 threads; arithmetic intensity and roofline computed; gap explained with numbers and counters. \\
-5 & Assembly, comparison, write-up & Microkernel assembly inspected; OpenBLAS/Eigen comparison recorded; README, CI and tests polished. \\
+4 & Roofline + comparison & Arithmetic intensity and single-core roofline computed; gap explained with numbers and counters; single-thread OpenBLAS/Eigen comparison recorded. \\
+5 & Assembly, tests, write-up & Microkernel assembly inspected; README, CI and tests polished. (Threading is an optional extension after Module 04.) \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -98,14 +102,14 @@ README & Design narrative, performance table, roofline table, assembly findings,
 \section{Acceptance criteria}
 
 \begin{donebox}
-The oracle passes for both precisions across edge sizes; the scalar fallback builds and passes without AVX-512; every optimisation stage is measured and the numbers are reproducible with spread; the scaling table reaches 16 threads; the roofline table accounts for the measured GFLOP/s; and the assembly notes make the explanation concrete.
+The oracle passes for both precisions across edge sizes; the scalar fallback builds and passes without AVX-512; every optimisation stage is measured and the numbers are reproducible with spread; the roofline table accounts for the measured GFLOP/s; and the assembly notes make the explanation concrete. (The optional threading extension adds scaling; it is not required.)
 \end{donebox}
 
 \begin{checklist}
 \item Oracle and edge-case tests pass in \texttt{float} and \texttt{double}; no UB under sanitizers.
 \item A non-AVX-512 (or forced-scalar) build and test run passes; the SIMD path is guarded.
-\item Naive, blocked, SIMD and threaded stages all exist and are benchmarked on the same machine and conditions.
-\item Benchmarks report warmup, repetitions, median and spread; \texttt{perf} counters and thread pinning are recorded.
+\item Naive, blocked and SIMD stages all exist and are benchmarked on the same machine and conditions.
+\item Benchmarks report warmup, repetitions, median and spread; \texttt{perf} counters and single-thread pinning are recorded.
 \item Roofline table: peak, bandwidth ceiling, arithmetic intensity, measured GFLOP/s, percentage of peak, gap explanation.
 \item Assembly notes identify FMAs, spills and blocking in the microkernel and connect them to measured behaviour.
 \item Comparison with OpenBLAS/Eigen states versions, thread configuration and conditions.
@@ -114,9 +118,10 @@ The oracle passes for both precisions across edge sizes; the scalar fallback bui
 
 \section{Skills index --- before you start}
 
-This is the hardware-performance capstone. It assumes you can already measure, compile and read
-C++ well; it teaches cache-aware layout, SIMD, roofline reasoning, assembly reading and
-threaded scaling. Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
+This is the hardware-performance capstone. \textbf{Assumes modules 01--03} (CORE, TOOLS, MACHINE). It
+assumes you can already measure, compile and read C++ well; it teaches cache-aware layout, SIMD,
+roofline reasoning and assembly reading. Threading is an optional extension after Module 04.
+Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
 
 \begin{center}
 \arrayrulecolor{linegray}
@@ -140,8 +145,6 @@ MACH-2 & Branch prediction & \help \\
 MACH-6 & Benchmark engineering & \help \\
 TOOL-2 & Sanitizers \& UB & \help \\
 TOOL-3 & Unit testing & \help \\
-CONC-1 & Threads \& lifecycle & \help \\
-CONC-2 & Synchronization primitives & \help \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -159,7 +162,7 @@ CONC-2 & Synchronization primitives & \help \\
 
 \subsection*{What you will learn and earn}
 
-MACH-1, MACH-3, MACH-5, MACH-6, MACH-7, MACH-8; CONC-6; TOOL-3, TOOL-4, TOOL-5, TOOL-6.
+MACH-1, MACH-3, MACH-5, MACH-6, MACH-7, MACH-8; TOOL-3, TOOL-4, TOOL-5, TOOL-6. Optional extension after Module 04: CONC-6.
 
 \section{Rules, hints \& submission}
 
@@ -180,7 +183,7 @@ MACH-1, MACH-3, MACH-5, MACH-6, MACH-7, MACH-8; CONC-6; TOOL-3, TOOL-4, TOOL-5, 
 \item Packing matters because the microkernel wants contiguous panels and predictable access; measure the packing cost separately.
 \item In the assembly, look for the FMA chain, the number of accumulator registers, and any spill/reload in the inner loop. Register blocking is usually the difference between ``SIMD-ish'' and fast.
 \item Use \texttt{perf stat} to decide whether you are bound by memory traffic or by FMA issue width before tuning further.
-\item For scaling: pin threads, record where they land on the two CCDs, and include the 16-thread point. A curve that drops when crossing CCDs is a finding, not a failure.
+\item If you take the optional threading extension after Module 04: pin threads, record where they land on the two CCDs, and include the 16-thread point. A curve that drops when crossing CCDs is a finding, not a failure.
 \item Write the roofline explanation in sentences: ``At $N=512$ the measured GFLOP/s is X; the FMA ceiling is Y; the missing fraction is consistent with Z because perf shows W.''
 \end{itemize}
 

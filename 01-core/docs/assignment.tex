@@ -2,20 +2,20 @@
 \input{../../docs/tex/assignment-style.tex}
 
 \definecolor{accent}{HTML}{1D4ED8}
-\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 04 --- Core}
-\renewcommand{\journeyright}{Assignment 04}
-\hypersetup{pdftitle={Assignment 04 --- Core: quantity},pdfauthor={C++ Journey}}
+\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 01 --- Core}
+\renewcommand{\journeyright}{Assignment 01}
+\hypersetup{pdftitle={Assignment 01 --- Core: quantity},pdfauthor={C++ Journey}}
 
 \begin{document}
 
 \assignmentheader
-  {C++ Journey \textperiodcentered\ Assignment 04}
+  {C++ Journey \textperiodcentered\ Assignment 01}
   {quantity: units that refuse to compile}
-  {Module 04 \textperiodcentered\ CORE \textperiodcentered\ capstone: \texttt{quantity}}
+  {Module 01 \textperiodcentered\ CORE \textperiodcentered\ capstone: \texttt{quantity}}
   {Scaffold level 4 (free design) \textperiodcentered\ Estimated effort 3--4 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
 
 \glance
-  {04 \textperiodcentered\ CORE}
+  {01 \textperiodcentered\ CORE}
   {\texttt{quantity} --- compile-time SI units and dimensional analysis}
   {Level 4 (free): the driving question, scope, file budget and definition of done. You design the API, the architecture, the tests and the error messages.}
   {3--4 weeks}
@@ -39,7 +39,7 @@ stays at zero: dimensions disappear into types, and the generated code is the sa
 you would have written by hand. A parser lets you construct values from text such as
 \texttt{9.81 m/s\^{}2}, with an error policy of your choosing.
 
-This is the API-design capstone. Unlike the first three modules, nothing is scaffolded beyond
+This is the first capstone --- the API-design one. Nothing is scaffolded beyond
 the question and the acceptance criteria: the type design, the error vocabulary, the module
 boundaries, the tests (including compile-fail tests), the packaging and the documentation are
 all yours. The scope is intentionally small: this is a craft project about doing a few things
@@ -75,7 +75,7 @@ Error-message documentation & README shows two example diagnostics and explains 
 \item \textbf{Parsing.} Accept numeric values followed by a unit expression (multiplication, division, integer exponents). The grammar and rejection rules are yours, but must be documented. The error policy is explicit and consistent: an unknown unit, a malformed exponent, or a dimension that does not match the expected type must produce an actionable result, never silently coerce.
 \item \textbf{Zero runtime cost.} Arithmetic on quantities must compile to the same instructions as arithmetic on the underlying scalar; no runtime tag or lookup. \texttt{constexpr} should work where it reasonably can. A quick assembly or benchmark check in the README is welcome, not required.
 \item \textbf{Architecture and packaging.} Keep the library small and layered: dimensions, units, quantity, parse/IO. Build it as at least three internal targets and export one consumer-facing target with install rules. A consumer project outside the repository must build against the installed package.
-\item \textbf{Tests.} At least 90\% line coverage of the code you write; unit tests for algebra, conversions, literals and arithmetic; round-trip conversion tests within tolerance; compile-fail tests; negative parser tests; a consumer test. Sanitizers and warnings clean.
+\item \textbf{Tests.} At least 90\% line coverage of the code you write; unit tests for algebra, conversions, literals and arithmetic; round-trip conversion tests within tolerance; compile-fail tests; negative parser tests; a consumer test. Compiler warnings clean.
 \item \textbf{Constraints.} C++20; standard library only; integer powers only; no runtime dimension system; roughly 3--5 headers plus an optional \texttt{parse.cpp}; keep it small.
 \end{enumerate}
 
@@ -109,14 +109,13 @@ The library is small and coherent, the API is documented, at least 90\% of the w
 \item Parser handles valid unit expressions and rejects malformed or unknown units with an actionable message; the error policy is documented and tested.
 \item Compile-fail tests check both failure and (where practical) message quality.
 \item A consumer project outside the repository builds against the installed CMake package.
-\item 90\%+ coverage; sanitizers and warnings clean; README explains two example diagnostics and how to read them.
+\item 90\%+ coverage; compiler warnings clean; README explains two example diagnostics and how to read them.
 \end{checklist}
 
 \section{Skills index --- before you start}
 
 This is the C++-craft capstone: templates, concepts, value semantics, error design, API design
-and packaging. It assumes you are comfortable with the core language and have used templates
-before. Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
+and packaging. \textbf{Assumes only Module 01 (CORE)} --- it is the from-scratch entry point. Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
 
 \begin{center}
 \arrayrulecolor{linegray}
@@ -133,11 +132,6 @@ CORE-7 & Errors \& contracts --- choosing between \texttt{expected}, exceptions 
 --- & \textit{Physics/maths} --- SI units, dimensional analysis, floating point & \req \\
 \midrule
 CORE-3 & Compilation model & \help \\
-CORE-8 & Library \& API design & \help \\
-DOM-1 & Numerical methods \& floating point & \help \\
-TOOL-3 & Unit testing & \help \\
-TOOL-5 & Static analysis \& style & \help \\
-TOOL-6 & CI \& release & \help \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -155,7 +149,7 @@ TOOL-6 & CI \& release & \help \\
 
 \subsection*{What you will learn and earn}
 
-CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9; TOOL-3, TOOL-5, TOOL-6; reinforces DOM-1.
+CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9. The capstone also touches basic testing, style and packaging habits that Module 02 (TOOLS) formalizes, and reinforces DOM-1.
 
 \section{Rules, hints \& submission}
 
@@ -181,7 +175,7 @@ CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9; TOOL-3, TOOL-5, TOOL-6; 
 \end{itemize}
 
 \textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
-commit \texttt{module-04}. The accepted state is: tests (including compile-fail) pass, the
+commit \texttt{module-01}. The accepted state is: tests (including compile-fail) pass, the
 consumer example builds against the installed package, and the README shows the diagnostics
 you are proud of.
 

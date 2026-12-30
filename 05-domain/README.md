@@ -2,6 +2,8 @@
 
 *Capstone: validated N-body integrator · scaffold level 4 (free design) · status: **not started***
 
+**Sequence:** Module 05 of 06 — assumes modules 01–05.
+
 **Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
 
 > **Driving question:** Does my N-body code agree with physics I can check independently — Kepler orbit, conservation laws, and the predicted convergence order — before I make it fast?

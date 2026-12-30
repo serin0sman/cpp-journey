@@ -117,8 +117,9 @@ The measured convergence order matches theory within tolerance; energy drift sca
 \section{Skills index --- before you start}
 
 This is the domain capstone: it combines numerical methods, scientific validation, reproducibility
-and parallel scaling. It is also a second chance to use the concurrency patterns from Module 01 in
-a scientific setting. Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
+and parallel scaling. \textbf{Assumes modules 01--05}. It is also a second chance to use the
+concurrency patterns from Module 04 in a scientific setting. Node IDs refer to the skill tree
+(\texttt{roadmap/cpp-skill-tree.md}).
 
 \begin{center}
 \arrayrulecolor{linegray}
@@ -136,15 +137,18 @@ DOM-3 & Statistical error analysis --- convergence and error behavior & \req \\
 DOM-4 & Data pipelines \& formats --- CSV/JSON I/O, outputs & \req \\
 DOM-5 & Research reproducibility --- seeds, manifests, provenance & \req \\
 DOM-6 & Scientific writing \& docs --- a report a physicist can read & \req \\
+TOOL-3 & Unit testing --- tests against analytic solutions & \req \\
 --- & \textit{Physics/maths} --- Newtonian gravity, two-body orbit, ODEs, energy & \req \\
 \midrule
 CORE-8 & Library \& API design & \help \\
 MACH-4 & Profiling \& measurement & \help \\
 MACH-6 & Benchmark engineering & \help \\
 MACH-7 & Roofline \& modeling & \help \\
-TOOL-3 & Unit testing & \help \\
 CONC-1 & Threads \& lifecycle & \help \\
 CONC-2 & Synchronization primitives & \help \\
+CONC-6 & Parallel algorithms / OpenMP & \help \\
+TOOL-4 & Fuzzing \& stress & \help \\
+TOOL-6 & CI \& release & \help \\
 \bottomrule
 \end{tabularx}
 \end{center}

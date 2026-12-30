@@ -42,8 +42,8 @@ so CI can gate on it. This is the measurement backbone for the later modules:
 hand-roll shell timing again.
 
 \textbf{What is scaffolded.} Level 2 gives you the schema of the command line and outputs, the
-acceptance tests that decide the behaviour, and an empty repository. Unlike Module 01 there
-are no stubs with method bodies: you design the modules, data flow and data structures. The
+acceptance tests that decide the behaviour, and an empty repository. Unlike the guided scaffold
+project, there are no stubs with method bodies: you design the modules, data flow and data structures. The
 tests are written against the CLI/output contract, so your internal API is yours to choose.
 
 \section{What you deliver}
@@ -116,9 +116,9 @@ The acceptance tests pass; a planted 10\% regression is reliably flagged and a 1
 \section{Skills index --- before you start}
 
 \texttt{benchlab} is the tooling capstone: it teaches sanitizers, testing, fuzzing, CI and
-benchmark statistics. You need solid C++ basics and some measurement experience, but you do
-not need to have built these tools before. Node IDs refer to the skill tree
-(\texttt{roadmap/cpp-skill-tree.md}).
+benchmark statistics. \textbf{Assumes modules 01--02} (CORE and TOOLS). You do not need prior
+performance-measurement experience --- that is part of what this module builds. Node IDs refer
+to the skill tree (\texttt{roadmap/cpp-skill-tree.md}).
 
 \begin{center}
 \arrayrulecolor{linegray}
@@ -130,17 +130,17 @@ CORE-1 & Toolchain, build \& git --- configure, build, test, commit & \req \\
 CORE-2 & Language core \& STL --- classes, containers, file I/O, \texttt{std::optional} & \req \\
 CORE-4 & RAII \& ownership --- resources closed on every exit path & \req \\
 CORE-7 & Errors \& contracts --- clear failure paths and exit codes & \req \\
-MACH-4 & Profiling \& measurement --- what a timing number means, pinning, noise & \req \\
+TOOL-1 & Debugging --- breakpoints, backtraces, inspecting a failing process & \req \\
+TOOL-2 & Sanitizers \& UB --- ASan/UBSan workflow & \req \\
+TOOL-3 & Unit testing --- writing and reading tests & \req \\
+TOOL-7 & Git \& repo hygiene --- commits, branches & \req \\
 --- & \textit{Statistics} --- median, dispersion, confidence intervals, hypothesis tests & \req \\
 \midrule
 CORE-5 & Moves \& value categories & \help \\
 CORE-8 & Library \& API design --- CLI and report schema & \help \\
-TOOL-1 & Debugging & \help \\
-TOOL-2 & Sanitizers \& UB & \help \\
-TOOL-3 & Unit testing & \help \\
-TOOL-7 & Git \& repo hygiene & \help \\
-MACH-6 & Benchmark engineering & \help \\
-DOM-5 & Research reproducibility & \help \\
+TOOL-4 & Fuzzing \& stress & \help \\
+TOOL-5 & Static analysis \& style & \help \\
+TOOL-6 & CI \& release & \help \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -151,9 +151,9 @@ DOM-5 & Research reproducibility & \help \\
 \item I can explain why a single benchmark run is weak evidence, and what warmup and repetitions are for.
 \item I can compute and interpret median, MAD/IQR and a confidence interval; I can explain the difference between statistical and practical significance.
 \item I can write a small CLI that parses flags and files and reports errors clearly.
-\item I can write unit tests and run them under sanitizers.
-\item I can use git and a CI workflow to run tests on every push.
-\item I can describe what fuzzing a parser is for.
+\item I can write and run a small unit test and read a sanitizer report.
+\item I can commit work with git and use branches at a basic level.
+\item I can debug a small program with breakpoints and a backtrace.
 \end{checklist}
 
 \subsection*{What you will learn and earn}

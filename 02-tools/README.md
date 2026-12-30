@@ -2,6 +2,8 @@
 
 *Capstone: benchmark runner + statistical regression detector · scaffold level 2 (spec + acceptance tests) · status: **not started***
 
+**Sequence:** Module 02 of 06 — assumes modules 01–02.
+
 **Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
 
 > **Driving question:** Can one command decide, with a stated confidence, whether a code change is a real performance regression rather than noise — and gate CI on that answer?

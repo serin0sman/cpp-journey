@@ -12,19 +12,29 @@
 \assignmentheader
   {C++ Journey \textperiodcentered\ Assignment index}
   {Assignments \& skills index}
-  {Six modules \textperiodcentered\ six capstones \textperiodcentered\ what to know before each}
+  {Six modules in cumulative order \textperiodcentered\ each capstone builds on the modules before it}
   {Companion to the C++ skill tree \textperiodcentered\ Released 2026-12-30}
 
 Each module of the journey is a self-contained capstone with its own assignment sheet. This
-index is the map: the route, the files, and the skill index --- what you should already be able
-to do before starting a module, and what that module teaches.
+index is the map: the cumulative route, the files, the cumulative rule, and the skill index
+for each module --- what you should already be able to do before starting, and what the
+module teaches.
 
 \section{The route}
 
-Modules are numbered in the recommended order. Each ``level'' is the scaffold you receive:
-\textbf{1} guided (stubs, behaviour contracts, failing tests); \textbf{2} spec'd (schema,
-acceptance tests, empty repository); \textbf{3} oracle (correctness oracle and benchmark
-harness); \textbf{4} free (question and definition of done only).
+Modules are numbered in prerequisite order: \textbf{01 CORE $\rightarrow$ 02 TOOLS $\rightarrow$
+03 MACHINE $\rightarrow$ 04 CONCURRENCY $\rightarrow$ 05 DOMAIN $\rightarrow$ 06 SIDE}
+(optional). The numbering is \textbf{cumulative}: capstone $N$ assumes only modules
+01--$0N$ --- no prerequisite comes from a later module. A capstone may still \emph{earn} skill
+nodes from other branches; those are earned here, not assumed beforehand.
+
+Each ``level'' is the scaffold you receive for that capstone: \textbf{1} guided (stubs,
+behaviour contracts, failing tests); \textbf{2} spec'd (schema, acceptance tests, empty
+repository); \textbf{3} oracle (correctness oracle and benchmark harness); \textbf{4} free
+(question and definition of done only). Scaffold level is a property of the capstone, not of
+its number: the guided scaffold sits at \textbf{04-concurrency}, built as the on-ramp for the
+current starting point. If you start from scratch, begin at \textbf{01-core}; if you already
+have the core, tooling and machine basics, enter at \textbf{04-concurrency}.
 
 \begin{center}
 \arrayrulecolor{linegray}
@@ -32,10 +42,10 @@ harness); \textbf{4} free (question and definition of done only).
 \toprule
 \textbf{\#} & \textbf{Module} & \textbf{Capstone} & \textbf{Assignment} & \textbf{Scaffold} & \textbf{Effort} \\
 \midrule
-01 & CONCURRENCY & \texttt{workpool} + \texttt{parfarm} & \url{01-concurrency/docs/assignment.pdf} & 1 --- guided & 5--6 wk \\
+01 & CORE & \texttt{quantity} & \url{01-core/docs/assignment.pdf} & 4 --- free & 3--4 wk \\
 02 & TOOLS & \texttt{benchlab} & \url{02-tools/docs/assignment.pdf} & 2 --- spec'd & 3--4 wk \\
 03 & MACHINE & \texttt{minigemm} & \url{03-machine/docs/assignment.pdf} & 3 --- oracle & 4--5 wk \\
-04 & CORE & \texttt{quantity} & \url{04-core/docs/assignment.pdf} & 4 --- free & 3--4 wk \\
+04 & CONCURRENCY & \texttt{workpool} + \texttt{parfarm} & \url{04-concurrency/docs/assignment.pdf} & 1 --- guided & 5--6 wk \\
 05 & DOMAIN & \texttt{nbody} & \url{05-domain/docs/assignment.pdf} & 4 --- free & 4--5 wk \\
 06 & SIDE (optional) & \texttt{minihttpd} & \url{06-side/docs/assignment.pdf} & 4 --- free & 4--6 wk \\
 \bottomrule
@@ -45,61 +55,68 @@ harness); \textbf{4} free (question and definition of done only).
 \section{Skills index --- what to know before each module}
 
 Node IDs refer to the skill tree (\texttt{roadmap/cpp-skill-tree.md} in the private planning
-repo). ``Required'' means you should be able to do it before starting; ``helpful'' can be picked
-up alongside; ``taught here'' is what the module earns. Each assignment PDF repeats its own
-section with a self-check.
+repo). ``Required'' means you should be able to do it before starting; ``helpful'' can be
+picked up alongside; ``taught here'' is what the module earns. The lists are cumulative:
+required and helpful skills come only from modules 01--$0N$. Each assignment PDF repeats its
+own section with a self-check.
 
-\subsection*{01 \textperiodcentered\ CONCURRENCY --- \texttt{workpool} + \texttt{parfarm}}
+\subsection*{01 \textperiodcentered\ CORE --- \texttt{quantity}}
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-\item \textbf{Required before:} CORE-1, CORE-2, CORE-4, CORE-5, CORE-6.
-\item \textbf{Bring as well:} nothing --- no prior thread experience is required; CONC-1 starts from \texttt{std::thread}.
-\item \textbf{Helpful:} CORE-3, CORE-7, TOOL-1, TOOL-2, TOOL-3, TOOL-7, MACH-1, MACH-4.
-\item \textbf{Taught here:} CONC-1, CONC-2, CONC-3, CONC-4, CONC-5, CONC-6, CONC-7, CONC-8; CORE-7, CORE-8; TOOL-1, TOOL-2, TOOL-3, TOOL-4, TOOL-5, TOOL-6, TOOL-9; MACH-6; DOM-8.
+\item \textbf{Assumes:} module 01 only.
+\item \textbf{Required:} CORE-1, CORE-2, CORE-4, CORE-5, CORE-6, CORE-7.
+\item \textbf{Bring as well:} SI units, dimensional analysis, floating point.
+\item \textbf{Helpful:} CORE-3.
+\item \textbf{Taught here:} CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9. The capstone also touches basic testing, style and packaging habits that Module 02 formalises; it reinforces DOM-1.
 \end{itemize}
 
 \subsection*{02 \textperiodcentered\ TOOLS --- \texttt{benchlab}}
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-\item \textbf{Required before:} CORE-1, CORE-2, CORE-4, CORE-7, MACH-4.
+\item \textbf{Assumes:} modules 01--02.
+\item \textbf{Required:} CORE-1, CORE-2, CORE-4, CORE-7; TOOL-1, TOOL-2, TOOL-3, TOOL-7.
 \item \textbf{Bring as well:} statistics basics --- median, dispersion, confidence intervals, a hypothesis test.
-\item \textbf{Helpful:} CORE-5, CORE-8, TOOL-1, TOOL-2, TOOL-3, TOOL-7, MACH-6, DOM-5.
+\item \textbf{Helpful:} CORE-5, CORE-8, TOOL-4, TOOL-5, TOOL-6.
 \item \textbf{Taught here:} TOOL-1, TOOL-2, TOOL-3, TOOL-4, TOOL-5, TOOL-6, TOOL-7; MACH-4, MACH-6; CORE-8; DOM-5.
 \end{itemize}
 
 \subsection*{03 \textperiodcentered\ MACHINE --- \texttt{minigemm}}
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-\item \textbf{Required before:} CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, MACH-1, MACH-3, MACH-4.
+\item \textbf{Assumes:} modules 01--03.
+\item \textbf{Required:} CORE-1, CORE-2, CORE-3, CORE-4, CORE-6; MACH-1, MACH-3, MACH-4.
 \item \textbf{Bring as well:} matrix algebra, floating-point basics, FLOP counting.
-\item \textbf{Helpful:} CORE-5, CORE-8, MACH-2, MACH-6, TOOL-2, TOOL-3, CONC-1, CONC-2.
-\item \textbf{Taught here:} MACH-1, MACH-3, MACH-5, MACH-6, MACH-7, MACH-8; CONC-6; TOOL-3, TOOL-4, TOOL-5, TOOL-6.
+\item \textbf{Helpful:} CORE-5, CORE-8; MACH-2, MACH-6; TOOL-2, TOOL-3.
+\item \textbf{Taught here:} MACH-1, MACH-3, MACH-5, MACH-6, MACH-7, MACH-8; TOOL-3, TOOL-4, TOOL-5, TOOL-6. Optional extension after Module 04: CONC-6 (threading and scaling).
 \end{itemize}
 
-\subsection*{04 \textperiodcentered\ CORE --- \texttt{quantity}}
+\subsection*{04 \textperiodcentered\ CONCURRENCY --- \texttt{workpool} + \texttt{parfarm}}
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-\item \textbf{Required before:} CORE-1, CORE-2, CORE-4, CORE-5, CORE-6, CORE-7.
-\item \textbf{Bring as well:} SI units and dimensional analysis, floating point.
-\item \textbf{Helpful:} CORE-3, CORE-8, DOM-1, TOOL-3, TOOL-5, TOOL-6.
-\item \textbf{Taught here:} CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, CORE-8, CORE-9; TOOL-3, TOOL-5, TOOL-6; reinforces DOM-1.
+\item \textbf{Assumes:} modules 01--04.
+\item \textbf{Required:} CORE-1, CORE-2, CORE-4, CORE-5, CORE-6; TOOL-1, TOOL-2, TOOL-3, TOOL-7; MACH-1, MACH-4.
+\item \textbf{Bring as well:} nothing --- no prior thread experience is required; CONC-1 starts from \texttt{std::thread}.
+\item \textbf{Helpful:} CORE-3, CORE-7; TOOL-5, TOOL-6; MACH-6.
+\item \textbf{Taught here:} CONC-1, CONC-2, CONC-3, CONC-4, CONC-5, CONC-6, CONC-7, CONC-8; CORE-7, CORE-8; TOOL-1, TOOL-2, TOOL-3, TOOL-4, TOOL-5, TOOL-6, TOOL-9; MACH-6; DOM-8.
 \end{itemize}
 
 \subsection*{05 \textperiodcentered\ DOMAIN --- \texttt{nbody}}
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-\item \textbf{Required before:} CORE-1, CORE-2, CORE-4, CORE-5, CORE-7, DOM-1, DOM-3, DOM-4, DOM-5, DOM-6.
+\item \textbf{Assumes:} modules 01--05.
+\item \textbf{Required:} CORE-1, CORE-2, CORE-4, CORE-5, CORE-7; DOM-1, DOM-3, DOM-4, DOM-5, DOM-6; TOOL-3.
 \item \textbf{Bring as well:} classical mechanics, ODE integration, convergence/error analysis, floating point.
-\item \textbf{Helpful:} CORE-8, MACH-4, MACH-6, MACH-7, TOOL-3, CONC-1, CONC-2.
+\item \textbf{Helpful:} CORE-8; MACH-4, MACH-6, MACH-7; CONC-1, CONC-2, CONC-6; TOOL-4, TOOL-6.
 \item \textbf{Taught here:} DOM-3, DOM-4, DOM-5, DOM-6, DOM-7, DOM-8; CONC-6, CONC-8; MACH-4, MACH-6, MACH-7; TOOL-3, TOOL-4, TOOL-6.
 \end{itemize}
 
 \subsection*{06 \textperiodcentered\ SIDE --- \texttt{minihttpd} (optional)}
 
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-\item \textbf{Required before:} CORE-1, CORE-2, CORE-4, CORE-7, CONC-1, CONC-2, CONC-4, TOOL-3.
+\item \textbf{Assumes:} modules 01--06.
+\item \textbf{Required:} CORE-1, CORE-2, CORE-4, CORE-7; TOOL-3; CONC-1, CONC-2, CONC-4.
 \item \textbf{Bring as well:} TCP sockets, HTTP/1.1 basics, byte-level parsing, POSIX basics.
-\item \textbf{Helpful:} CORE-8, CONC-5, CONC-9, TOOL-2, TOOL-4, MACH-4, DOM-4.
+\item \textbf{Helpful:} CORE-8; CONC-5, CONC-9; TOOL-2, TOOL-4; MACH-4; DOM-4.
 \item \textbf{Taught here:} SIDE-1, SIDE-2 (and SIDE-3 if an arena is used); CONC-1, CONC-2, CONC-4; TOOL-4, TOOL-6.
 \end{itemize}
 
@@ -191,8 +208,10 @@ SIDE-7 & Graphics \& audio DSP \\
 \begin{enumerate}
 \item Read the module's assignment PDF before touching code; it states the brief, deliverables,
 requirements, milestones, acceptance criteria and its own skills index with a self-check.
-\item Check the ``before you start'' section. If a required skill is missing, do the short
-prerequisite first --- the later module will assume it.
+\item Check the ``before you start'' section. Because the numbering is cumulative, capstone
+$N$ assumes only modules 01--$0N$; if a required skill is missing, do that prerequisite
+first. Start from scratch at 01-core; if you already have the core, tooling and machine
+skills, enter at 04-concurrency (the guided scaffold).
 \item Work through the milestones; treat acceptance criteria as the definition of done, not
 the README as a suggestion.
 \item When a module is finished, tag the commit (\texttt{module-01}, \texttt{module-02}, \ldots)

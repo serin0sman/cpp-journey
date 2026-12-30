@@ -2,20 +2,20 @@
 \input{../../docs/tex/assignment-style.tex}
 
 \definecolor{accent}{HTML}{9F1239}
-\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 01 --- Concurrency}
-\renewcommand{\journeyright}{Assignment 01}
-\hypersetup{pdftitle={Assignment 01 --- Concurrency: workpool},pdfauthor={C++ Journey}}
+\renewcommand{\journeyleft}{C++ Journey \textperiodcentered\ Module 04 --- Concurrency}
+\renewcommand{\journeyright}{Assignment 04}
+\hypersetup{pdftitle={Assignment 04 --- Concurrency: workpool},pdfauthor={C++ Journey}}
 
 \begin{document}
 
 \assignmentheader
-  {C++ Journey \textperiodcentered\ Assignment 01}
+  {C++ Journey \textperiodcentered\ Assignment 04}
   {workpool: build a concurrency toolkit}
-  {Module 01 \textperiodcentered\ CONCURRENCY \textperiodcentered\ capstone: \texttt{workpool} + \texttt{parfarm}}
+  {Module 04 \textperiodcentered\ CONCURRENCY \textperiodcentered\ capstone: \texttt{workpool} + \texttt{parfarm}}
   {Scaffold level 1 (guided) \textperiodcentered\ Estimated effort 5--6 weeks at 8--12 h/week \textperiodcentered\ Released 2026-12-30}
 
 \glance
-  {01 \textperiodcentered\ CONCURRENCY}
+  {04 \textperiodcentered\ CONCURRENCY}
   {\texttt{workpool} + \texttt{parfarm} --- bounded queue, thread pool, lock-free ring buffer, parallel-job runner}
   {Level 1 (guided): headers with behavior contracts and throwing stubs, 18 failing acceptance tests, CMake presets (\texttt{debug}, \texttt{release}, \texttt{asan}, \texttt{tsan}), \texttt{.clangd}, design-decision prompts}
   {5--6 weeks. Weeks 1--2 use the provided scaffold; weeks 3--6 are designed by you.}
@@ -38,10 +38,11 @@ and extend the toolkit with benchmarks, a lock-free single-producer/single-consu
 buffer, and a runner for many independent jobs with deterministic seeding, cancellation,
 thread pinning and a scaling report.
 
-This module comes first because concurrency is the steepest gap in a performance-minded
-C++ skillset, and later modules can use what you build: \texttt{minigemm} and
-\texttt{nbody} may compare your pool with OpenMP, and \texttt{minihttpd} may run on it.
-Nothing here depends on any previous module.
+This module sits after the C++ craft, tooling and machine-performance capstones (01--03),
+and later modules can use what you build: \texttt{nbody} (05) may parallelise with it, the
+optional threading extension of \texttt{minigemm} (03) can compare its pool with OpenMP, and
+\texttt{minihttpd} (06) may run on it. \textbf{Assumes modules 01--04} (CORE, TOOLS, MACHINE,
+CONCURRENCY); no skills from modules 05 or 06 are required.
 
 \textbf{How the work is scaffolded.} The scaffold covers Level 1: the two headers, their
 behavior contracts, the 18 acceptance tests, the build presets and the design-decision
@@ -139,8 +140,9 @@ All four presets are green with zero warnings; stress runs are clean; the benchm
 
 \section{Skills index --- before you start}
 
-The concurrency part is self-contained: \textbf{no prior thread experience is required} --- CONC-1 is taught here. The
-assignment does assume the C++ and tooling skills below. Node IDs refer to the skill tree
+\textbf{Assumes modules 01--04} (CORE, TOOLS, MACHINE, and this module's concurrency skills as
+you learn them). The concurrency part is self-contained: \textbf{no prior thread experience is
+required} --- CONC-1 starts from \texttt{std::thread}. Node IDs refer to the skill tree
 (\texttt{roadmap/cpp-skill-tree.md}).
 
 \begin{center}
@@ -154,15 +156,18 @@ CORE-2 & Language core \& STL --- classes, references, \texttt{std::optional}, c
 CORE-4 & RAII \& ownership --- destructors, Rule of Zero/Five, resource lifetime & \req \\
 CORE-5 & Moves \& value categories --- \texttt{std::move}, rvalue references, moved-from state & \req \\
 CORE-6 & Templates \& concepts --- member templates, variadic arguments, forwarding & \req \\
+TOOL-1 & Debugging --- gdb/lldb, breakpoints, thread backtraces & \req \\
+TOOL-2 & Sanitizers \& UB --- ASan, UBSan and TSan workflow & \req \\
+TOOL-3 & Unit testing --- reading Catch2 failures and testable contracts & \req \\
+TOOL-7 & Git \& repo hygiene --- small commits, ignoring build output & \req \\
+MACH-1 & Memory hierarchy \& layout --- cache lines and false sharing & \req \\
+MACH-4 & Profiling \& measurement --- \texttt{perf}, pinning, variance & \req \\
 \midrule
 CORE-3 & Compilation model --- headers, ODR, why templates live in headers & \help \\
 CORE-7 & Errors \& contracts --- exceptions vs error codes, invariants & \help \\
-TOOL-1 & Debugging --- gdb/lldb, breakpoints, thread backtraces & \help \\
-TOOL-2 & Sanitizers \& UB --- ASan, UBSan and TSan workflow & \help \\
-TOOL-3 & Unit testing --- reading Catch2 failures and testable contracts & \help \\
-TOOL-7 & Git \& repo hygiene --- small commits, ignoring build output & \help \\
-MACH-1 & Memory hierarchy \& layout --- cache lines and false sharing & \help \\
-MACH-4 & Profiling \& measurement --- \texttt{perf}, pinning, variance & \help \\
+TOOL-5 & Static analysis \& style & \help \\
+TOOL-6 & CI \& release & \help \\
+MACH-6 & Benchmark engineering & \help \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -210,7 +215,7 @@ tests will re-teach what matters as you go.
 \end{itemize}
 
 \textbf{Submission.} Commit and push to \texttt{serin0sman/cpp-journey} on \texttt{main}; tag the finished
-commit \texttt{module-01}. The accepted state is: the four presets green, stress clean,
+commit \texttt{module-04}. The accepted state is: the four presets green, stress clean,
 \texttt{docs/decisions.md} and the README complete, and a commit history that shows how
 you got there.
 

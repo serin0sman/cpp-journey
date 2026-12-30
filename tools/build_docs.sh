@@ -16,7 +16,7 @@ build() {
   rm -f "$log"
 }
 
-for m in 01-concurrency 02-tools 03-machine 04-core 05-domain 06-side; do
+for m in 01-core 02-tools 03-machine 04-concurrency 05-domain 06-side; do
   build "$ROOT/$m/docs" assignment.tex
   echo "built $m/docs/assignment.pdf"
 done
