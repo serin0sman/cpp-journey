@@ -33,7 +33,6 @@ Start at **`01-core`**.
 
 Each module has a written assignment sheet (LaTeX source → PDF) in its `docs/` folder: brief, deliverables, requirements, milestones, acceptance criteria and a cumulative skills index of what to know before starting.
 
-- **[Skills index & prerequisite map](docs/skills-index.pdf)** — read this first: the cumulative route, required/helpful skills per module, and the full node index
 - [01 · Core — `quantity`](01-core/docs/assignment.pdf)
 - [02 · Tools — `benchlab`](02-tools/docs/assignment.pdf)
 - [03 · Machine — `minigemm`](03-machine/docs/assignment.pdf)

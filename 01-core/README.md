@@ -4,7 +4,7 @@
 
 **Sequence:** Module 01 of 06 — cumulative start: assumes module 01 only (the from-scratch entry point; this module carries the guided scaffold).
 
-**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
+**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf)
 
 > **Driving question:** Can I make physical units part of the type system — so `3.0_m / 2.0_s` is a velocity, adding a length to it is a compile error with a readable message, and valid code pays zero runtime cost?
 

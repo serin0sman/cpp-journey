@@ -4,7 +4,7 @@
 
 **Sequence:** Module 02 of 06 — assumes modules 01–02.
 
-**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Specification:** [docs/SPEC.md](docs/SPEC.md) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
+**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Specification:** [docs/SPEC.md](docs/SPEC.md)
 
 > **Driving question:** Can one command decide, with a stated confidence, whether a code change is a real performance regression rather than noise — and gate CI on that answer?
 

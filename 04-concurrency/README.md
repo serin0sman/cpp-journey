@@ -4,7 +4,7 @@
 
 **Sequence:** Module 04 of 06 — assumes modules 01–04.
 
-**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
+**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf)
 
 > **Driving question:** Can I run many independent jobs in one process across all cores with deterministic results and clean shutdown — correct under TSan and stress, and scaling near-linearly?
 

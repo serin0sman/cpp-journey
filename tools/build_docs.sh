@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild all assignment PDFs and the skills index from their LaTeX sources.
+# Rebuild all assignment PDFs from their LaTeX sources.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -20,7 +20,5 @@ for m in 01-core 02-tools 03-machine 04-concurrency 05-domain 06-side; do
   build "$ROOT/$m/docs" assignment.tex
   echo "built $m/docs/assignment.pdf"
 done
-build "$ROOT/docs" skills-index.tex
-echo "built docs/skills-index.pdf"
 
-find "$ROOT" -type f \( -name '*.aux' -o -name '*.log' -o -name '*.toc' -o -name '*.synctex.gz' -o -name '*.fls' -o -name '*.fdb_latexmk' -o -name 'assignment.out' -o -name 'skills-index.out' \) -delete
+find "$ROOT" -type f \( -name '*.aux' -o -name '*.log' -o -name '*.toc' -o -name '*.synctex.gz' -o -name '*.fls' -o -name '*.fdb_latexmk' -o -name 'assignment.out' \) -delete

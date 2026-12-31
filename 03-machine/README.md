@@ -4,7 +4,7 @@
 
 **Sequence:** Module 03 of 06 — assumes modules 01–03 (CORE → TOOLS → MACHINE) · **Scaffold:** Level 3 (oracle).
 
-**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Scaffold guide:** [docs/SCAFFOLD.md](docs/SCAFFOLD.md) · **Skills index:** [../docs/skills-index.pdf](../docs/skills-index.pdf)
+**Assignment sheet:** [docs/assignment.pdf](docs/assignment.pdf) · **Scaffold guide:** [docs/SCAFFOLD.md](docs/SCAFFOLD.md)
 
 > **Driving question:** How close to this machine's peak GFLOP/s can I push my own matrix multiply, and can I account for every remaining factor with a roofline, benchmarks, and the generated assembly?
 
