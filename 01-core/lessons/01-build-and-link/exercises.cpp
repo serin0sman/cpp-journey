@@ -35,7 +35,9 @@ int shop::line_total(int unit_price, int quantity) {
 // Hint:    Without `shop::` the call finds this bulk function again and
 //          calls itself forever.
 int shop::bulk::line_total(int unit_price, int quantity) {
+    if (quantity/10){return unit_price*quantity - (unit_price*quantity)/10;}
     return unit_price*quantity;
+    
 }
 
 // ---- YOUR TASK (exercise 4): tally::add ---------------------------------
@@ -47,8 +49,13 @@ int shop::bulk::line_total(int unit_price, int quantity) {
 //             next function's name.
 //          2. Here, add amount to that variable.
 // Hint:    The unnamed namespace syntax is in this lesson's README.
+
+namespace {
+    int running_sum = 0;
+}
+
 void tally::add(int amount) {
-    tally::total = tally::total + amount;
+    running_sum += amount;
 }
 
 // ---- YOUR TASK (exercise 4): tally::total -------------------------------
@@ -56,5 +63,5 @@ void tally::add(int amount) {
 // Returns: int, the running total (your variable from above)
 // Example: after add(5) and add(7), total() returns 12
 int tally::total() {
-    throw std::logic_error("TODO: tally::total");
+    return running_sum;
 }
