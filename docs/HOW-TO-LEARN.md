@@ -1,7 +1,7 @@
 # How to learn with this course
 
 ## One lesson
-1. Read the book section named at the top of the lesson, then the lesson's `README.md`.
+1. Read the book sections on the "Book:" line near the top of the lesson, then the lesson's `README.md`.
 2. For each exercise, say what you expect before you write it. Then write, build and test.
 3. When the build fails, read the **first** error only, fix it and rebuild.
 4. When the tests pass, run them again with the `asan` preset. A pass with undefined behaviour is not a pass.

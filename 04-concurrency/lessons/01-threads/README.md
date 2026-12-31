@@ -1,14 +1,12 @@
 # 01. Threads
-
-**Book:** read *A Tour of C++* (3rd ed.) §18.1–18.2 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §18.2, §15.2.1 · Builds on: 01-core L08 (RAII), L09 (move), L11 (lambdas), 02-tools L02 (sanitizers) · Prepares: stages 5 and 7 (worker threads, joining)
 
 ## Coming from other languages
-- No GIL. Threads really run at once. Two threads touching one object, at least one writing,
-  with nothing ordering them, is a **data race: undefined behaviour**, not "a slightly wrong count".
+- No GIL. Threads really run at once. Two threads touching one plain (non-atomic) object, at least
+  one writing, with nothing ordering them, is a **data race: undefined behaviour**, not "a slightly wrong count".
 - `++n` is read, add, write. It is not one step.
-- Destroying a `std::thread` that was never joined or detached calls `std::terminate`.
-  `std::jthread` joins itself in its destructor.
+- Destroying a `std::thread` that still owns a thread (not joined or detached, even if it has
+  finished) calls `std::terminate`. `std::jthread` joins itself in its destructor.
 - An exception that leaves a thread's function calls `std::terminate`. A `try` around
   `join()` catches nothing.
 - Thread arguments are **copied** (or moved) into the thread. A `T&` parameter needs

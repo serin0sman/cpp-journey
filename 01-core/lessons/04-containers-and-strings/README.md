@@ -1,6 +1,4 @@
 # 04. Containers and strings
-
-**Book:** read *A Tour of C++* (3rd ed.) §10.2–10.3, §12.2, §12.5–12.6 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §10.2, §10.3, §12.2, §12.5, §12.6, §13.2, §15.3.1, §15.4.2 · Builds on: L02, L03 · Prepares: stages 6 and 7 (formatting, parser)
 
 ## Coming from other languages

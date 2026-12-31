@@ -1,6 +1,6 @@
 #include "exercises.hpp"
 
-// Each stub throws, so its test fails. Replace the two lines in a body with
+// Each stub throws, so its test fails. Replace the lines in a body with
 // your own code. `(void)name;` only silences the "unused parameter" warning.
 
 // YOUR TASK: exercise 1

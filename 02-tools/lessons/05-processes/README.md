@@ -27,8 +27,8 @@ auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
 throw std::system_error(errno, std::generic_category(), "fork");     // <system_error>
 ```
 In a child before exec: `::chdir(dir)`, `::setenv(name, value, 1)`; `environ` lists the variables.
-`execvp` searches the `PATH` of the environment it runs in. It takes `char*`, not `const char*`: copy
-strings you received as `const` and point into your copies. An ignored signal stays ignored across
+`execvp` searches the `PATH` of the environment it runs in. Its `argv` holds `char*`, not `const char*`:
+copy strings you received as `const` and point into your copies. An ignored signal stays ignored across
 exec, so give `SIGPIPE` back its default (`SIG_DFL`) in the child.
 
 **Reading `poll`.** `revents` can report more than you asked for: `POLLHUP` (all writers gone, often

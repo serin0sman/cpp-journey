@@ -1,6 +1,4 @@
 # 06. Operators and literals
-
-**Book:** read *A Tour of C++* (3rd ed.) §6.4–6.6 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §6.4, §6.5.1, §6.5.4, §6.6, §11.5 · Builds on: L02, L03, L05 · Prepares: stages 2 to 4 (literals, arithmetic, comparisons)
 
 ## Coming from other languages
@@ -28,7 +26,7 @@ if (auto c = left.rank <=> right.rank; c != 0) { return c; }  // if with an init
 auto operator<=>(const Card&) const = default;                // inside a class: member by member
 
 Shout operator""_shout(const char* text, std::size_t size);   // used as "hey"_shout
-// A numeric literal operator takes exactly `unsigned long long` or `long double`.
+// For numbers, take `unsigned long long` or `long double`; `int` is not allowed.
 using namespace bytes::literals;                              // bring suffixes into scope
 ```
 

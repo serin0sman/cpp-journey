@@ -43,8 +43,8 @@ const bool forced = std::getenv("PHOTO_NO_SIMD") != nullptr;   // 02-tools L03
 2. `correlate`: add `taps[0]*x[j] + taps[1]*x[j+1] + ...` to every `out[j]`. Produce **four
    outputs per group** with four local totals, reading each tap once per group (the test counts
    reads). Leftover outputs go one at a time.
-3. `correlate_chunked`: hand a kernel at most `chunk` taps at a time, with the matching part of
-   `x`. The pieces add up to the whole, which is why the kernel uses `+=` (uses 01-core L11).
+3. `correlate_chunked`: hand a kernel `chunk` taps at a time (the last piece may be shorter),
+   with the matching part of `x`. The pieces add up to the whole, which is why the kernel uses `+=` (uses 01-core L11).
 4. `correlate_avx2`, for `float` and `double`: two vector accumulators per step (16 floats or
    8 doubles), each tap broadcast once per step, leftovers in scalar code (uses L04).
 

@@ -5,10 +5,11 @@ Book: A Tour of C++ (3rd ed) §1.9 (the rest: GCC manual, `man g++`, `man objdum
 ## Coming from other languages
 - The compiler rewrites your code. `-O0` is a literal translation; `-O2`/`-O3` inline, reorder
   and vectorise. `-march=native` lets it use this CPU's instructions (the binary may not run elsewhere).
-- `inline` mainly means "may be defined in several files". Inlining needs the body to be visible,
-  which is why templates and small functions live in headers.
-- It must assume that a write through one pointer may change what another one reads
-  (**aliasing**). `__restrict` promises that data written through this pointer is reached no
+- `inline` mainly means "may be defined in several files". Inlining (without link-time
+  optimisation) needs the body to be visible, which is why small functions live in headers.
+  Templates live there so that they can be instantiated.
+- It must assume that a write through one pointer may change what another pointer to the same
+  type reads (**aliasing**). `__restrict` promises that data written through this pointer is reached no
   other way. Inputs that are only read may share data. A broken promise is undefined behaviour.
 - Floating-point addition is not associative, so the compiler may not regroup your sums
   unless you allow it (`-ffast-math`, which changes results). Different summation orders give

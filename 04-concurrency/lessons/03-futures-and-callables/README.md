@@ -1,6 +1,4 @@
 # 03. Futures and callables
-
-**Book:** read *A Tour of C++* (3rd ed.) §16.3, §18.5 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §18.5, §16.3, §8.4, §16.6 · Builds on: L01, 01-core L07 (errors), L09 (move), L10 (templates), L11 (lambdas) · Prepares: stages 5 and 6 (`submit`)
 
 ## Coming from other languages
@@ -15,7 +13,7 @@ Book: A Tour of C++ (3rd ed) §18.5, §16.3, §8.4, §16.6 · Builds on: L01, 01
 - A promise destroyed without being given anything makes `get()` throw `std::future_error`.
 - With `std::async(std::launch::async, f)`, destroying the last future waits for `f`, so
   ignoring the result makes the call effectively synchronous. Without that policy the call
-  may be **deferred**: it runs only when you `get()`, and never if you do not.
+  may be **deferred**: it runs only when you `get()` or `wait()`, and never if you do neither.
 
 ## Syntax you need
 ```cpp
@@ -38,13 +36,13 @@ task();                                          // runs it; move it to run it e
 std::invoke(callable, a, b);                     // also works for member pointers
 std::invoke_result_t<F, Args...>                 // the type that call would return
 
-if constexpr (std::is_void_v<R>) { } else { }    // only the chosen branch is compiled
+if constexpr (std::is_void_v<R>) { } else { }    // in a template: other branch not instantiated
 try { climb(); } catch (...) { rest(); throw; }  // `throw;` rethrows the same exception
 decltype(auto) spot = lookup();                  // stays a reference if lookup returns one
 
-auto later = [...crumbs = std::move(parts)]() mutable { eat(std::move(crumbs)...); };
+auto snack = [...crumbs = std::move(parts)]() mutable { eat(std::move(crumbs)...); };
 std::vector<std::packaged_task<void()>> jobs;    // holds any move-only zero-argument callable
-jobs.emplace_back(std::move(later));
+jobs.emplace_back(std::move(snack));
 ```
 
 ## Exercises

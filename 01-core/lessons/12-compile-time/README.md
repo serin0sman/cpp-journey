@@ -1,18 +1,16 @@
 # 12. Compile time
-
-**Book:** read *A Tour of C++* (3rd ed.) §1.6, §16.4 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §1.6, §4.5.2, §7.4, §8.2, §16.4; cppreference "std::ratio" · Builds on: L02, L06, L10 · Prepares: capstone stages 1, 2, 4 and 5
 
 ## Coming from other languages
 - Some of your code runs **inside the compiler**. A mistake there is a build error.
 - `constexpr` on a function means "may run at compile time". A `constexpr` variable must be
-  computed there. `static_assert(condition, "message")` stops the build.
+  computed there. `static_assert(condition, "message")` stops the build if the condition is false.
 - Inside a template, `if constexpr` discards the branch not taken, so that branch may use
   things the type does not have.
 - Types can carry meaning: a tag used only as a template argument stores nothing, yet
-  `Price<Euro>` and `Price<Yen>` are different types. (A tag kept as a *member* would take
+  `Price<Euro>` and `Price<Yen>` are different types. (A tag kept as a plain *member* would take
   space: even an empty object has a size.)
-- A `requires` clause removes a function from consideration ("no match for ..."). A
+- A `requires` clause removes a function from consideration ("no matching function", or "no match for" an operator). A
   `static_assert` in the body keeps it and prints your own message.
 
 ## Syntax you need

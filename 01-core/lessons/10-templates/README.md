@@ -1,14 +1,12 @@
 # 10. Templates
-
-**Book:** read *A Tour of C++* (3rd ed.) §7.1–7.2, §8.1–8.2 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §7.2, §7.3.1, §7.4 · Builds on: L04, L05, L06, L07 · Prepares: the `Quantity` class and its operator templates, capstone stages 1 to 4
 
 ## Coming from other languages
 - A template is not one function that accepts anything. The compiler writes a **separate
-  copy per type** and checks it only when that copy is made.
+  copy per type**; code that depends on `T` is only fully checked when that copy is made.
 - So template definitions live in headers.
-- Errors appear at the point of use and are long. Read the first `error:` and the
-  `required from here` lines.
+- Errors often point deep inside the template and are long. Read the first `error:` and the
+  `required from here` lines, which lead back to your line.
 - Deduction does not convert: `std::max(1, 2.5)` does not compile.
 - A template parameter can be a value: `std::array<int, 4>` and `std::array<int, 5>` are
   different types.

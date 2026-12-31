@@ -176,22 +176,32 @@ TEST_CASE("omp_total scores every value once on the requested number of threads"
     omp_set_dynamic(0);  // do not let the runtime shrink the team on a busy machine
 #endif
     for (const int threads : {1, 3}) {
+#ifdef _OPENMP
+        const auto team = static_cast<std::size_t>(std::min(threads, omp_get_thread_limit()));
+#else
+        const std::size_t team = 1;  // built without OpenMP: the pragma is ignored
+#endif
         std::mutex mutex;
         std::set<std::thread::id> ids;
+        std::atomic<std::size_t> arrived{0};
         std::atomic<int> calls{0};
         const long long total = omp_total(values, threads, [&](int v) -> long long {
             ++calls;
-            const std::lock_guard lock{mutex};
-            ids.insert(std::this_thread::get_id());
+            bool first_on_this_thread = false;
+            {
+                const std::lock_guard lock{mutex};
+                first_on_this_thread = ids.insert(std::this_thread::get_id()).second;
+            }
+            // Each thread's first call waits for the rest of the team, so that with any
+            // schedule one quick thread cannot do all the work before the others start.
+            if (first_on_this_thread) {
+                ++arrived;
+                eventually([&] { return arrived.load() >= team; });
+            }
             return static_cast<long long>(v) * 1'000'000;
         });
         CHECK(total == 49'995'000LL * 1'000'000);
         CHECK(calls.load() == 10'000);
-#ifdef _OPENMP
-        const int team = std::min(threads, omp_get_thread_limit());
-        CHECK(ids.size() == static_cast<std::size_t>(team));
-#else
-        CHECK(ids.size() == 1);  // built without OpenMP: the pragma is ignored
-#endif
+        CHECK(ids.size() == team);
     }
 }

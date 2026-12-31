@@ -1,11 +1,9 @@
 # 01. Floating point
-
-**Book:** read *A Tour of C++* (3rd ed.) §17.1–17.3, §17.7 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §1.4, §17.2, §17.7 · Builds on: 01-core L02, L07 · Prepares: stages 3–5 (diagnostics, tolerances)
 
 ## Coming from other languages
 - `double` is the same IEEE-754 type as Python's `float`: about 16 decimal digits, not exact decimals.
-- `==` compares every bit. Decide what "close" means: absolute tolerance near zero, relative elsewhere.
+- `==` tests exact equality, with no tolerance. Decide what "close" means: absolute tolerance near zero, relative elsewhere.
 - Subtracting nearly equal numbers throws away the leading digits (*cancellation*).
 - `(a + b) + c` need not equal `a + (b + c)`, so the order of a sum matters.
 - NaN is unequal to everything, itself included. Dividing a `double` by zero gives inf or NaN, not an exception.
@@ -37,4 +35,4 @@ cmake --preset debug && cmake --build --preset debug --target lesson01 && ctest 
 ## Check yourself
 1. Why is a single fixed tolerance wrong for both very large and very small values?
 2. What does machine epsilon measure?
-3. Which compiler option would silently delete a compensation term, and why?
+3. Which compiler option can silently delete a compensation term, and why?

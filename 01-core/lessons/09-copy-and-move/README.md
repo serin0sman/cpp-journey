@@ -1,6 +1,4 @@
 # 09. Copy and move
-
-**Book:** read *A Tour of C++* (3rd ed.) §6.1–6.2, §16.6 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §6.1, §6.2, §16.6 · Builds on: L01, L04, L05, L06, L08 · Prepares: capstone stage 3 (value types), and every later module
 
 ## Coming from other languages
@@ -12,7 +10,8 @@ Book: A Tour of C++ (3rd ed) §6.1, §6.2, §16.6 · Builds on: L01, L04, L05, L
   your function promises to leave it empty, make sure of that yourself.
 - `std::move(a)` moves nothing by itself. It only marks `a` as "may be plundered", so that
   a move constructor or move assignment can be chosen.
-- A `const` object cannot be moved from: it is copied, silently.
+- A `const` object cannot be moved from: it is copied, silently (a move-only type such as
+  `unique_ptr` gives a compile error instead).
 - `return local;` already moves or builds in place. Do not write `return std::move(local);`.
 - **Rule of five:** if you write a destructor, a copy or a move, decide all five.
   Rule of zero (L08) is better whenever you can have it.

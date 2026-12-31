@@ -1,12 +1,11 @@
 # 08. Ownership and RAII
-
-**Book:** read *A Tour of C++* (3rd ed.) §6.3, §15.2.1 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §5.2.2, §5.5.3, §6.3, §15.2.1 · Builds on: L04, L05, L07 · Prepares: the value types of capstone stages 1 to 4, and every later module
 
 ## Coming from other languages
 - There is no garbage collector and no `with` or `finally`. An object dies at a known
   point: at the end of its scope, or when its owner dies. Its **destructor** runs then.
-- That also happens while an exception passes through (stack unwinding).
+- That also happens while an exception travels to its `catch` (stack unwinding). If nothing
+  catches it, destructors may not run at all.
 - Locals die in reverse order of construction, members in reverse order of declaration.
 - **RAII:** acquire in the constructor, release in the destructor. Then nobody can forget.
 - **Rule of zero:** if every member already cleans up after itself (`vector`, `string`,

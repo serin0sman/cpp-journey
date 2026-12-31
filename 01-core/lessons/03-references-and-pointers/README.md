@@ -1,6 +1,4 @@
 # 03. References and pointers
-
-**Book:** read *A Tour of C++* (3rd ed.) §1.7, §3.4 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §1.5, §1.7, §2.2, §3.4 · Builds on: L01, L02 · Prepares: stage 3 (arithmetic operators)
 
 ## Coming from other languages
@@ -16,6 +14,7 @@ Book: A Tour of C++ (3rd ed) §1.5, §1.7, §2.2, §3.4 · Builds on: L01, L02 �
 
 ## Syntax you need
 ```cpp
+struct Tank { int litres{0}; bool full{false}; };
 void top_up(int& fuel);                 // may modify the caller's variable
 void show(const Tank& tank);            // no copy, read-only: the default for class types
 int level = 3;
@@ -23,7 +22,6 @@ int* p = &level;                        // & takes an address
 *p = 4;                                 // * reaches the object
 if (p != nullptr) { /* ... */ }
 
-struct Tank { int litres{0}; bool full{false}; };
 Tank t{10, true};                       // members in order
 auto [litres, full] = t;                // structured binding: copies of the members
 Tank* handle = &t;  handle->litres = 0; // -> is (*handle).litres

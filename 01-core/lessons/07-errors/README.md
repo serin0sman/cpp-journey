@@ -1,6 +1,4 @@
 # 07. Errors
-
-**Book:** read *A Tour of C++* (3rd ed.) chapter 4 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §4.2, §4.3, §4.4, §4.5, §15.4.2 · Builds on: L01, L02, L04, L05 · Prepares: stages 5 and 8 (rejected code, parser errors)
 
 ## Coming from other languages

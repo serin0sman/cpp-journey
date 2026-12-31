@@ -18,8 +18,8 @@ Book: A Tour of C++ (3rd ed) §7.3 (roofline: Williams, Waterman, Patterson, CAC
   × vector FMAs finished per cycle. Example: 3 GHz, two 256-bit FMAs per cycle, `float`:
   3 × 8 × 2 × 2 = 96 GFLOP/s; `double` has half the lanes, so 48. FMAs per cycle differ by
   CPU and width: look yours up in the vendor's optimisation guide.
-- **Bandwidth**: time a triad (L02) over arrays several times your last-level cache (`lscpu`)
-  and divide bytes by seconds. A store usually reads the cache line first, so real traffic can
+- **Bandwidth**: time a triad (exercise 3's loop, timed as in L02) over arrays several times
+  your last-level cache (`lscpu`) and divide bytes by seconds. A store usually reads the cache line first, so real traffic can
   exceed the simple count.
 - A textbook intensity counts each operand moved once. Real code may re-read or copy data:
   say which you assumed.
@@ -35,7 +35,8 @@ const double root = std::sqrt(static_cast<double>(count));        // <cmath>
 
 ## Exercises
 1. `for_each_chunk`: call `fn(begin, end)` for consecutive half-open pieces of `[0, n)`, each
-   at most `chunk` long. `chunk == 0` throws `std::invalid_argument`. Any `n` must work.
+   `chunk` long except possibly the last. `chunk == 0` throws `std::invalid_argument`. Any `n`
+   must work.
 2. `transpose_tiled`: `out(c, r) = in(r, c)`, finishing one `tile × tile` square before touching
    the next (use 1). The test watches the order of reads. Bad `tile` or shapes throw
    `std::invalid_argument`.
@@ -56,4 +57,4 @@ cmake --preset debug && cmake --build --preset debug --target lesson05 && ctest 
 ## Check yourself
 1. Why is the largest tile that fits in the cache not always the fastest one?
 2. A kernel has intensity below the ridge point. Would wider SIMD help?
-3. Which cache is private to a core on your CPU, and how big is it (`lscpu`)?
+3. Which caches are private to a core on your CPU, and how big is each (`lscpu -C`, `ONE-SIZE`)?

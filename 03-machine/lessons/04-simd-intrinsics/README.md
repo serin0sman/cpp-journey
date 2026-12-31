@@ -4,13 +4,14 @@ Book: A Tour of C++ (3rd ed) §1.9 (not covered further: Intel Intrinsics Guide;
 
 ## Coming from other languages
 - NumPy picks vector instructions for you. Here **you** name the registers:
-  `__m256` = 8 floats (AVX2), `__m512` = 16 floats (AVX-512).
+  `__m256` = 8 floats (AVX; we require AVX2 + FMA), `__m512` = 16 floats (AVX-512).
 - Running an instruction the CPU lacks kills the program (`SIGILL`). Compile the fast paths
   for their instruction set, pick one **at run time**, and keep a scalar path.
 - `load` requires aligned memory; `loadu` does not.
 - A vector load or store past the end touches memory you do not own. Handle the **tail**:
   a scalar loop, or (AVX-512) a **mask** that switches lanes off.
-- A fused multiply-add rounds once, so it can differ in the last bit from `a * b + c`.
+- A fused multiply-add rounds once, so it can differ from a separately rounded `a * b + c`:
+  usually in the last bit, by much more (relatively) when the two terms nearly cancel.
 
 ## Turning an instruction set on: how wide?
 | Where | How | Reaches |
@@ -24,7 +25,8 @@ auto-vectorise it (and even writes plain `float` maths with AVX instructions), s
 path dies with `SIGILL` on an older CPU, while working fine on yours. Keep baseline code in
 files built without ISA flags. With per-file flags, also keep shared `inline` functions and
 templates out of the flagged file: the linker keeps one copy, which may be the AVX one.
-Check an object file with `objdump -d file.o | grep -cE 'ymm|zmm'`.
+Check an object file with `objdump -d --no-show-raw-insn file.o | grep -cP '\tv|ymm|zmm'`
+(`0` = no `v…` instructions: AVX scalar maths such as `vaddss` uses only `xmm` registers).
 
 ## Syntax you need
 ```cpp

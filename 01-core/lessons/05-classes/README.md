@@ -1,10 +1,9 @@
 # 05. Classes
-
-**Book:** read *A Tour of C++* (3rd ed.) §2.1–2.4, §5.1–5.2 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §2.3, §2.4, §4.3, §5.2, §6.1.2, §6.1.3 · Builds on: L02, L03, L04 · Prepares: stages 0 to 3 (reading and completing the `Quantity` class)
 
 ## Coming from other languages
-- `class` members are private by default, `struct` members public. That is the only difference.
+- `class` members (and base classes) are private by default, `struct` ones public. That is the only
+  difference.
 - No `self`: members are in scope inside member functions. A trailing `_` marks data members.
 - Members are initialised **before** the constructor body runs, in the order they are *declared*.
   Use the member initialiser list; assigning in the body is a second step (and impossible for `const`).
@@ -31,7 +30,7 @@ int Lamp::watts() const { return watts_; }
 
 enum class Suit { hearts, spades };
 Suit s = Suit::spades;
-switch (s) {                           // the compiler warns if a value has no case
+switch (s) {                           // no default: the compiler warns if a value has no case
     case Suit::hearts: /* ... */ break;
     case Suit::spades: /* ... */ break;
 }

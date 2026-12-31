@@ -1,7 +1,5 @@
 # 01. Memory and layout
 
-**Book:** read *A Tour of C++* (3rd ed.) §1.9, §12.2 first. The lesson adds what you need beyond it.
-
 Book: A Tour of C++ (3rd ed) §1.7, §1.9, §6.3, §15.2.2 · Builds on: 01-core L03, L06, L08, L10 · Prepares: matrix buffers and views (stages 1-4)
 
 ## Coming from other languages
@@ -12,8 +10,9 @@ Book: A Tour of C++ (3rd ed) §1.7, §1.9, §6.3, §15.2.2 · Builds on: 01-core
 - Structs have **padding**: the order of members changes `sizeof`.
 - A view (pointer, `std::span`) owns nothing. It dangles when the owner dies
   or a `vector` reallocates.
-- Over-aligned memory must be freed with the **matching aligned delete**.
-  Plain `delete` on it is undefined behaviour.
+- Memory from the aligned `::operator new` must be freed with the **matching aligned**
+  `::operator delete`; the plain one is undefined behaviour. (A `new`/`delete` expression on an
+  `alignas` type picks the aligned forms itself.)
 - `operator new` returns raw bytes (`void*`) holding **no objects** yet, so their values are
   garbage until you construct them.
 

@@ -1,21 +1,20 @@
 # 02. Types and values
-
-**Book:** read *A Tour of C++* (3rd ed.) §1.3–1.6, §1.8 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §1.4, §1.6, §1.8, §17.7 · Builds on: L01 · Prepares: stage 1 (unit conversions)
 
 ## Coming from other languages
 - Integers have a fixed width. Here `int` is 32 bits and `long long` 64. There are no big integers.
 - **Signed overflow is undefined behaviour**: not a wrap, not an exception. The optimiser assumes it
-  never happens. Unsigned arithmetic wraps around modulo 2^32, silently.
+  never happens. `unsigned` arithmetic wraps around modulo 2^32 (64-bit types: 2^64), silently.
 - `int / int` is an `int`, truncated toward zero. `%` takes the sign of the left side.
-- Mixed signed and unsigned operands are converted to one type **before** the operator runs. If the
+- Mixed signed and unsigned operands are converted to one type **before** the operator runs (types
+  narrower than `int` become `int` first). If the
   unsigned type is at least as wide, the signed value becomes unsigned: `-1 < 1u` is `false`. A wider
   signed type that holds every unsigned value wins instead: `-1LL < 1u` is `true`. The type you store
   the result in is applied afterwards. `std::size_t` is unsigned.
 - A local declared as `int n;` has no value yet. Reading it before assigning one is undefined
   behaviour, not merely an unpredictable number. `int n{};` starts it at zero.
 - `{}` initialisation also rejects *narrowing* (losing information): `int k{2.5};` does not compile,
-  `int k = 2.5;` compiles and drops the `.5`.
+  `int k = 2.5;` compiles and drops the `.5`. (For a non-constant value `g++` only warns.)
 - `auto` picks one static type at compile time. It is not dynamic typing.
 - `char` is a small integer: character arithmetic gives numbers.
 
@@ -36,7 +35,7 @@ switch (key) {                            // integers, chars and enums only
     default: return true;
 }
 ```
-`static_cast` is not in the book's early chapters: see cppreference, "static_cast conversion".
+The book only gets to `static_cast` in §5.2.3; see also cppreference, "static_cast conversion".
 
 ## Exercises (in `exercises.cpp`; the exact contracts are in `exercises.hpp`)
 1. `average`: integer division and overflow both lurk. Which type should the arithmetic happen in?

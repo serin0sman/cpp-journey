@@ -1,6 +1,4 @@
 # 05. Cancellation and determinism
-
-**Book:** read *A Tour of C++* (3rd ed.) §18.5.4 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §18.5.4, §17.5; pthread_setaffinity_np(3); openmp.org · Builds on: L01, L02, 02-tools L06 (`<random>` seeds) · Prepares: stage 11 (`parfarm`)
 
 ## Coming from other languages
@@ -16,7 +14,8 @@ Book: A Tour of C++ (3rd ed) §18.5.4, §17.5; pthread_setaffinity_np(3); openmp
 - Affinity is an operating system feature, not standard C++.
 - `num_threads(n)` is a request: limits (`OMP_THREAD_LIMIT`, dynamic adjustment) can give
   a smaller team. The test switches dynamic adjustment off before counting threads.
-- OpenMP is a compiler extension. Without `-fopenmp` the pragma is silently ignored.
+- OpenMP is a compiler extension. Without `-fopenmp` the pragma is ignored and the loop runs
+  serially; at most you get a warning (g++ `-Wall` gives one, clang `-Wall` does not).
   GCC's OpenMP runtime is invisible to TSan (false races), so this lesson's tsan build
   turns OpenMP off (see `lesson.cmake`). The same happens, with a CMake warning, if your
   compiler has no OpenMP (clang without `libomp`).

@@ -1,6 +1,4 @@
 # 06. Measurement and statistics
-
-**Book:** read *A Tour of C++* (3rd ed.) §16.2, §17.3, §17.5 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §13.5, §16.2, §17.2, §17.5 · Builds on: core L10, L11 and L01 · Prepares: benchlab's timing, summaries, resampling and decision rule
 
 ## Coming from other languages
@@ -8,8 +6,9 @@ Book: A Tour of C++ (3rd ed) §13.5, §16.2, §17.2, §17.5 · Builds on: core L
 - Time intervals with `steady_clock`; `system_clock` can jump.
 - No built-in median or percentile. `std::nth_element` partially sorts; NaN breaks the ordering that sorting needs.
 - Integer division truncates, `0.07 * 100` is not exactly 7, and `std::accumulate(..., 0)` sums in `int`.
-- Random numbers = an *engine* you seed plus a *distribution*. Engine output is the same everywhere;
-  distributions and `std::shuffle` may differ between standard libraries.
+- Random numbers = an *engine* you seed plus a *distribution*. A named engine such as `std::mt19937_64`
+  gives the same output everywhere (`std::default_random_engine` need not); distributions and
+  `std::shuffle` may differ between standard libraries.
 
 ## What benchlab computes
 Timings are noisy and lopsided (interruptions only make a run slower), so one number or a mean misleads.

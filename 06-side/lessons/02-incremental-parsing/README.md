@@ -1,13 +1,12 @@
 # 02. Incremental parsing
-
-**Book:** read *A Tour of C++* (3rd ed.) §10.3 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §10.3 (string views) · Builds on: 01-core L05, L07, L13; 02-tools L04; L01 · Prepares: capstone stages S2, S3
 
 ## Coming from other languages
 - `recv` hands you arbitrary chunks. A parser must accept **any split**, even one byte at
-  a time, and remember where it was. There is no generator or `await` to do that for you:
-  keep the state in members.
-- A `string_view` into a receive buffer dangles once the buffer is reused. Copy what you keep.
+  a time, and remember where it was. C++20 has coroutines, but no ready-made async I/O to
+  `co_await`: here, keep the state in members.
+- A `string_view` into a receive buffer shows other bytes once the buffer is reused, and
+  dangles if it reallocates. Copy what you keep.
 - "Need more" and "invalid" are different answers. Decide which as early as possible.
 - Check a claimed length **before** reserving memory for it, and cap unterminated input.
 
@@ -20,7 +19,7 @@ switch (door_) {                      // -Wswitch warns if an enumerator is miss
     case Door::open: break;
 }
 
-std::size_t used = chunk.find(';');   // std::string::npos if absent
+std::size_t used = chunk.find(';');   // std::string_view::npos if absent
 std::string_view head = chunk.substr(0, used);
 chunk.remove_prefix(2);               // moves the view's start, copies nothing
 text.erase(0, 4);                     // drops bytes from a std::string
@@ -36,7 +35,7 @@ The protocol is a toy, deliberately not HTTP: a frame is `<decimal length>\n<pay
 
 ## Primer: an HTTP/1.1 request (for the capstone, not for these exercises)
 ```
-GET /notes/a.txt HTTP/1.1\r\n          request line: method, target, version
+POST /notes/a.txt HTTP/1.1\r\n         request line: method, target, version
 Host: localhost:8080\r\n               headers: Name: value
 Content-Length: 5\r\n
 \r\n                                   empty line ends the head

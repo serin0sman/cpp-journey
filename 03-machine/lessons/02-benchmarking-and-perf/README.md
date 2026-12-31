@@ -1,7 +1,5 @@
 # 02. Benchmarking and perf
 
-**Book:** read *A Tour of C++* (3rd ed.) §16.2 first. The lesson adds what you need beyond it.
-
 Book: A Tour of C++ (3rd ed) §16.2 (the rest: `man perf-stat`) · Builds on: 02-tools L06, 01-core L11, L13 · Prepares: every measurement in the capstone
 
 ## Coming from other languages
@@ -30,7 +28,7 @@ auto now = Timer::now();                                      // any clock type 
 volatile int unknown = 1000;                                  // must really be read at run time
 const int count = unknown;                                    // so count is not a constant
 
-std::map<std::string, int, std::less<>> ages;                 // lookup by string_view works
+std::map<std::string, int, std::less<>> ages;                 // find() takes a string_view; at() and [] do not
 ```
 perf: `perf stat -x, -o counters.csv -e cycles,instructions -- ./program`
 

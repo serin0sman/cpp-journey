@@ -9,10 +9,12 @@ Book: not covered by A Tour of C++; see `man 7 socket`, `man 7 tcp`, `man 7 ip`,
   `recv` may return part of a message or two of them. `recv` returning `0` means EOF.
 - **Temporary** errors: `EINTR` (a signal interrupted the call: call again), `EAGAIN` /
   `EWOULDBLOCK` (not ready now, or a socket timeout; on Linux they are the same number).
-  **Peer gone:** `EPIPE`, `ECONNRESET` (drop this connection, keep the server). Others
-  usually mean a bug or a broken setup.
+  **Peer gone:** `EPIPE`, `ECONNRESET` (drop this connection, keep the server). Treat the
+  rest as fatal in this lesson, but a real server also meets harmless ones, such as
+  `ECONNABORTED` or `EMFILE` (out of descriptors) from `accept` (`man 2 accept`).
 - Writing to a closed peer also raises `SIGPIPE`, which **kills the process** by default.
-  Pass `MSG_NOSIGNAL` to `send` to get just the `EPIPE`.
+  Pass `MSG_NOSIGNAL` to `send` to get just the `EPIPE`. Over TCP the first `send` after
+  the peer closed can still succeed.
 - A restarted server can fail to `bind` while old connections are in `TIME_WAIT`:
   set `SO_REUSEADDR` before `bind`.
 
@@ -28,7 +30,7 @@ int on = 1;
 
 sockaddr_in a{};                                   // {} zeroes it
 a.sin_family = AF_INET;
-a.sin_port = htons(8080);                          // network byte order; port 0 = any free one
+a.sin_port = htons(8080);                          // network byte order; bind with 0 = any free one
 a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 // The C calls take a generic sockaddr*; you cast each family's struct to it:
 ::connect(s, reinterpret_cast<const sockaddr*>(&a), sizeof a);

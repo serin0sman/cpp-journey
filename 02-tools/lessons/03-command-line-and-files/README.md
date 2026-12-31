@@ -1,15 +1,15 @@
 # 03. Command line and files
-
-**Book:** read *A Tour of C++* (3rd ed.) §11.1–11.4, §11.9 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §11.7, §11.9, §16.2, §16.8 · Builds on: core L07, L13 · Prepares: benchlab's CLI, exit codes, config/report files, metadata
 
 ## Coming from other languages
 - No `argparse`. You get `argc` and `argv`: C strings, `argv[0]` is the program.
 - A stream that fails to open or write stays silent. Test it with `if (!out)`; writes can fail as late as close.
 - Opening a *directory* for reading can "succeed"; the read is what fails.
-- `std::getenv` returns `nullptr` when unset, and building a `std::string` from `nullptr` is a crash.
-- Text mode, `>>` and `getline` drop or transform bytes; for exact content use `std::ios::binary`.
-- `<cctype>` functions need an `unsigned char` (core L13): a `char` above 127 is undefined behaviour.
+- `std::getenv` returns `nullptr` when unset, and building a `std::string` from it is undefined behaviour.
+- `>>` skips whitespace and `getline` eats the `\n`; text mode translates line ends on some systems (not
+  Linux). For exact content open with `std::ios::binary` and do not use either.
+- `<cctype>` functions need an `unsigned char` (core L13): a byte above 127 is negative in a `char` here,
+  and passing that is undefined behaviour.
 
 ## Syntax you need
 ```cpp
@@ -20,7 +20,7 @@ int main(int argc, char** argv) {
 if (const char* home = std::getenv("HOME")) { use(home); }       // <cstdlib>
 
 std::ifstream in(path, std::ios::binary);      // <fstream>
-std::ostringstream all;  all << in.rdbuf();    // <sstream>: everything at once
+std::ostringstream all;  all << in.rdbuf();    // <sstream>: all at once; an empty file sets all's failbit
 std::ofstream log(path, std::ios::app);        // append; the default truncates
 log << "x\n";  log.close();  if (!log) { /* failed */ }
 std::error_code why(errno, std::generic_category());  why.message();   // right after the failure
@@ -34,7 +34,8 @@ using namespace std::chrono;                   // <chrono>, <format>
 auto now = floor<seconds>(system_clock::now());          // UTC wall clock
 std::format("{:%d.%m.%Y %H:%M}", now);         // std::format("{}", 0.1) keeps full precision
 ```
-Cores on this machine: `std::thread::hardware_concurrency()` (`<thread>`).
+Logical CPUs (hardware threads, not physical cores; 0 if unknown): `std::thread::hardware_concurrency()`
+(`<thread>`).
 
 ## Exercises
 Together they make `tally`, a small `wc`. Contracts are in `exercises.hpp`.

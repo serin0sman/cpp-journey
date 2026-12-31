@@ -110,12 +110,14 @@ stage with `ctest --preset debug -R "^S10 "`. The assignment PDF has the full re
 
 Notes for these stages:
 - **9:** to show false sharing, compare `perf stat` cache-miss counts padded and unpadded;
-  `perf c2c` (man perf-c2c) points at the lines that bounce between cores.
-- **10:** for a capacity of 2^k, `index & (capacity - 1)` equals `index % capacity`. Decide
-  how you tell a full ring from an empty one, and write the ordering argument for both
-  directions (L04, `Baton`).
-- **11:** `lscpu -e` (the L3 column) shows which CPU numbers share a CCD. A reduction on
-  your pool combines the values its futures return. Compare with the 16-process baseline
-  using the same total work: same job count, same job size.
-- **11, OpenMP:** GCC's OpenMP runtime is invisible to TSan and reports false races, so
-  keep that part out of the TSan build.
+  `perf c2c` (man perf-c2c) points at the lines that bounce between cores, but needs more
+  privileges: on this machine `perf c2c record` fails as a normal user.
+- **10:** for a capacity of 2^k and an unsigned `index`, `index & (capacity - 1)` equals
+  `index % capacity`. Decide how you tell a full ring from an empty one, and write the
+  ordering argument for both directions (L04, `Baton`).
+- **11:** in `lscpu -e`, the last number in the `L1d:L1i:L2:L3` column is the L3 cache; on
+  this CPU, the CPU numbers that share it are on the same CCD. A reduction on your pool
+  combines the values its futures return. Compare with the 16-process baseline using the
+  same total work: same job count, same job size.
+- **11, OpenMP:** GCC's OpenMP runtime is invisible to TSan, which then reports false races,
+  so keep that part out of the TSan build.

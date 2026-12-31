@@ -1,6 +1,4 @@
 # 03. Data and reproducibility
-
-**Book:** read *A Tour of C++* (3rd ed.) §11.6, §11.9, §17.5 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §11.3, §11.5, §11.7, §17.5 · Builds on: 01-core L07, L13, 02-tools L03, L06 · Prepares: stage 6
 
 ## Coming from other languages
@@ -11,16 +9,17 @@ Book: A Tour of C++ (3rd ed) §11.3, §11.5, §11.7, §17.5 · Builds on: 01-cor
   *distributions* may differ between standard libraries.
 - **Struct of arrays** (one vector per field) keeps each field contiguous; **array of structs** keeps
   each record together. Which is faster depends on what a loop touches.
-- A run is reproducible when its manifest records inputs, parameters, seed, code version and command.
+- To rerun a result, record inputs, parameters, seed, code version and command in a manifest.
+  Identical bits can also depend on the compiler, its flags and the CPU.
 
 ## Syntax you need
 ```cpp
 std::istringstream in{text};                    // <sstream>; take std::istream& in your functions
 for (std::string line; std::getline(in, line); ) { }
 char buf[64];       // the shortest form of a double needs at most 24 characters
-auto [end, ec] = std::to_chars(buf, buf + sizeof buf, ratio);   // <charconv>, shortest exact form
+auto [end, ec] = std::to_chars(buf, buf + sizeof buf, ratio);   // <charconv>, shortest round-trip form
 // the text is [buf, end), with no '\0'; a too-small buffer gives ec == std::errc::value_too_large
-out << std::setprecision(std::numeric_limits<float>::max_digits10);   // <iomanip>, <limits>
+out << std::setprecision(std::numeric_limits<float>::max_digits10);   // <iomanip>, <limits>; for float, not double
 std::mt19937_64 dice{42};                        // <random>
 std::uniform_int_distribution<int> face{1, 6};   int roll = face(dice);
 ```

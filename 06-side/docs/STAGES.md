@@ -1,7 +1,7 @@
 # minihttpd: stages
 
 Do the three [lessons](../lessons/) first, then these stages in order. Requirement numbers
-(R1 to R8) refer to [assignment.pdf](assignment.pdf).
+(R1 to R9; the constraints in R9 apply to every stage) refer to [assignment.pdf](assignment.pdf).
 
 ## Conventions
 The capstone has no scaffold: you write `06-side/CMakeLists.txt`, and you give each test the
@@ -20,17 +20,18 @@ every socket test a CTest `TIMEOUT`. Tests use loopback or `socketpair` only, po
 
 "Under ASan/UBSan" means a second build directory (S6 shows the TSan one):
 ```sh
-cmake -S 06-side -B 06-side/build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+cmake -S 06-side -B 06-side/build/asan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
       -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" \
       -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined
-cmake --build 06-side/build-asan
-ctest --test-dir 06-side/build-asan --output-on-failure
+cmake --build 06-side/build/asan
+ctest --test-dir 06-side/build/asan --output-on-failure
 ```
 
 ## S1. Listen, answer once, stop (R1)
-- **Goal:** accept a connection, send one fixed valid response, exit cleanly on SIGINT/SIGTERM.
-  A bare blocking `accept` does not notice a stop request reliably: wait on the listener and a
-  stop descriptor together.
+- **Goal:** accept a connection, read the request, send one fixed valid response, exit cleanly
+  on SIGINT/SIGTERM. A bare blocking `accept` does not notice a stop request reliably: wait on
+  the listener and a stop descriptor together, and make the listener non-blocking
+  (`man 2 accept`, NOTES: it can block even after `poll` reported it readable).
 - **Revisit:** 06-01 (all); 06-03 ex3, ex4; 01-core 08 and 09.
 - **Files:** `CMakeLists.txt`, `include/minihttpd/`, `src/main.cpp`, `src/net.cpp`, `tests/test_net.cpp`.
 - **Run:** `ctest --test-dir 06-side/build -L '^S1$' --no-tests=error --output-on-failure`
@@ -68,7 +69,8 @@ ctest --test-dir 06-side/build-asan --output-on-failure
   refused; no error body contains a filesystem path.
 - **Note:** every normal target starts with `/` (`/notes/a.txt`) and means "relative to the
   root". Unlike the lesson's flat box, nested folders are legal here, so `is_plain_name`'s
-  no-`/` rule cannot be applied to the whole path.
+  no-`/` rule cannot be applied to the whole path. Still reject a decoded NUL byte (`%00`):
+  `canonical` and `open` silently stop reading the name there.
 
 ## S5. `/health` and configuration (R3, R5)
 - **Goal:** a JSON health endpoint and a strictly parsed config with safe defaults.
@@ -82,16 +84,18 @@ ctest --test-dir 06-side/build-asan --output-on-failure
 - **Goal:** bounded thread-per-connection or your `workpool`, idle timeouts, shutdown that
   joins everything. An internal error gives 500, not a dead server.
 - **Watch out:** the stop request must wake every place that waits: the accept loop (listener
-  and stop descriptor in one `poll`) and each connection's read.
+  and stop descriptor in one `poll`), each connection's read, and each `send`, which blocks
+  when the client stops reading. An idle timeout alone never fires for a client that sends a
+  byte now and then: give each whole request and response a deadline too.
 - **Revisit:** 04-concurrency 01, 02, 03, 05; 06-03 ex3, ex5.
 - **Files:** `src/server.cpp`, `tests/test_concurrency.cpp`.
 - **Run:** `ctest --test-dir 06-side/build -L '^S6$' --no-tests=error --output-on-failure`, then
   under TSan:
   ```sh
-  cmake -S 06-side -B 06-side/build-tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  cmake -S 06-side -B 06-side/build/tsan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
         -DCMAKE_CXX_FLAGS=-fsanitize=thread -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=thread
-  cmake --build 06-side/build-tsan
-  ctest --test-dir 06-side/build-tsan -L '^S6$' --no-tests=error --output-on-failure
+  cmake --build 06-side/build/tsan
+  ctest --test-dir 06-side/build/tsan -L '^S6$' --no-tests=error --output-on-failure
   ```
 - **Done when:** slow and silent clients time out; the connection limit holds; stopping under
   load returns; TSan is clean.

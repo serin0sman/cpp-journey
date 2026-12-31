@@ -1,6 +1,4 @@
 # 03. Serving safely
-
-**Book:** read *A Tour of C++* (3rd ed.) §11.9 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §11.9 (file system) · Builds on: 01-core L07; 02-tools L03, L05; L01 · Prepares: capstone stages S4, S6
 
 ## Coming from other languages

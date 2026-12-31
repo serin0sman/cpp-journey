@@ -29,8 +29,8 @@ list(APPEND CMAKE_MODULE_PATH "${catch2_SOURCE_DIR}/extras")
 include(Catch)
 
 include(CheckCXXCompilerFlag)
-check_cxx_compiler_flag("-Wno-c2y-extensions" HAS_NO_C2Y_EXTENSIONS)
-if(HAS_NO_C2Y_EXTENSIONS)
+check_cxx_compiler_flag("-Wc2y-extensions" HAS_C2Y_EXTENSIONS)  # GCC accepts any -Wno-*, so test the positive form
+if(HAS_C2Y_EXTENSIONS)
   target_compile_options(lesson_flags INTERFACE -Wno-c2y-extensions)
 endif()
 find_package(Threads REQUIRED)

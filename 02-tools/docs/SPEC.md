@@ -240,7 +240,7 @@ Unknown fields at any level are errors.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
-| `command` | array of strings | yes | Non-empty; every element non-empty. Executed directly (no shell), `argv[0]` resolved via `PATH` in the child's environment (§5.2). |
+| `command` | array of strings | yes | Non-empty; every element non-empty and free of NUL. Executed directly (no shell), `argv[0]` resolved via `PATH` in the child's environment (§5.2). |
 | `timeout_ms` | integer | yes | `>= 1`. Per-invocation timeout in milliseconds (§5.4). |
 | `cwd` | string | no | Working directory for the child. Relative paths are resolved against the **directory containing the config file** (absolute paths are used as is). It must exist and be a directory; otherwise it is a config error with location. Default: `benchlab`'s own working directory. |
 | `env` | object (string → string) | no | Extra environment variables overlaid on the inherited environment (§5.2). Keys non-empty, no `=` or NUL; values contain no NUL. |
@@ -459,8 +459,9 @@ on the required structure and lenient on optional descriptive fields:
   at that case's `samples` value; the message names the case and says the median must be
   positive.
 - Structural/semantic baseline errors carry a location (`<path>:<line>:<column>: ...`) and a
-  message naming the offending field/case; a missing case may carry no location but must name
-  the baseline path and the case.
+  message naming the offending field. An error inside a case object also names that case (a
+  bad or missing `samples` names both `samples` and the case; a duplicate names the repeated
+  name). A missing case may carry no location but must name the baseline path and the case.
 - All baseline validation (including the missing-case and positive-median checks) happens
   **before any case runs**, and no report is written for exit 2.
 

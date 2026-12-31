@@ -132,7 +132,7 @@ Requirement R2 asks for a scalar path that works without AVX-512. Check what is 
 object file (a scalar file should print `0`):
 
 ```sh
-objdump -d build/release/CMakeFiles/minigemm_student.dir/src/NAME.cpp.o | grep -cE 'ymm|zmm'
+objdump -d --no-show-raw-insn build/release/CMakeFiles/minigemm_student.dir/src/NAME.cpp.o | grep -cP '\tv|ymm|zmm'
 ```
 
 The oracle, checker and harness are baseline x86-64 and never execute AVX-512 themselves.

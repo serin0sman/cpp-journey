@@ -1,13 +1,12 @@
 # 01. Testing and debugging
-
-**Book:** read *A Tour of C++* (3rd ed.) §4.5 first. The lesson adds what you need beyond it.
-Book: A Tour of C++ (3rd ed) §1.8, §4.5 (Catch2, CMake and debuggers are not in the book) · Builds on: core L01, L07, L10 · Prepares: your own benchlab test suite
+Book: A Tour of C++ (3rd ed) §4.5 (Catch2, CMake and debuggers are not in the book) · Builds on: core L01, L07, L10 · Prepares: your own benchlab test suite
 
 ## Coming from other languages
 - No built-in test runner. Tests are ordinary programs: Catch2 is a library, CTest just runs executables.
 - Wrong code often raises nothing: unsigned conversion, a by-value loop variable and `map[key]` are silent.
 - A debugger needs `-g` and no optimisation: use the `debug` preset.
-- A failed `assert` or standard-library check aborts the process. It is not an exception you can catch.
+- A failed `assert` or standard-library assertion aborts the process. It is not an exception you can catch
+  (checked calls such as `.at()` throw instead).
 - Never test computed `double`s with `==`: allow a tolerance. NaN is not equal to anything, itself included.
 
 ## Syntax you need

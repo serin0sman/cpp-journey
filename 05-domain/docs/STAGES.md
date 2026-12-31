@@ -22,4 +22,4 @@ Run from `05-domain`. Build first: `cmake --preset debug && cmake --build --pres
 
 Validate (stages 1–6) before you optimise (7–8). Barnes–Hut is optional and only after all of it.
 
-Stage 9: ThreadSanitizer reports false races with GCC's OpenMP runtime. Run TSan with OpenMP off, and treat ASan and UBSan as the builds that must be clean with it on.
+Stage 9: ThreadSanitizer reports false races with GCC's OpenMP runtime, and with OpenMP off there are no OpenMP threads to check. For TSan, build with `clang++ -fopenmp -fsanitize=thread` (LLVM's runtime and its Archer tool) and run with `TSAN_OPTIONS=ignore_noninstrumented_modules=1`. ASan and UBSan must be clean with OpenMP on.

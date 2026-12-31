@@ -1,6 +1,4 @@
 # 13. Text parsing and formatting
-
-**Book:** read *A Tour of C++* (3rd ed.) §10.2–10.3, §11.6 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §10.3, §11.6, §11.7.3; cppreference "std::from_chars" · Builds on: L02, L04, L07 · Prepares: capstone stages 6, 7 and 8
 
 ## Coming from other languages

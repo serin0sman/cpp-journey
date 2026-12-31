@@ -1,6 +1,4 @@
 # 04. Atomics
-
-**Book:** read *A Tour of C++* (3rd ed.) §18.3.2 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §18.3.2; cppreference "std::memory_order" · Builds on: L01, L02, 03-machine L01 (cache lines), 01-core L10 (templates) · Prepares: stages 9 and 10 (benchmarks, ring buffer)
 
 ## Coming from other languages
@@ -13,12 +11,13 @@ Book: A Tour of C++ (3rd ed) §18.3.2; cppreference "std::memory_order" · Build
   before the store is visible after the load. Without the pair, touching that other data
   is a data race even if the flag "arrived".
 - `compare_exchange_weak` may fail even when the values match (so it lives in a loop), and
-  each failure hands you the newer value: **re-check your condition** before retrying.
+  each failure hands you the value it found: **re-check your condition** before retrying.
 - Memory that is **reused** needs ordering in both directions: the writer must know the
   reader has finished, just as the reader must know the writer has.
 - **False sharing**: two unrelated variables on one cache line make two cores fight over it.
-  Correct, just slow. TSan does not report it; `perf` does (03-machine L02).
-- TSan does understand orderings: an order that is too weak shows up as a race.
+  Correct, just slow. TSan does not report it; `perf` shows the extra cache misses (03-machine L02).
+- TSan does understand orderings: one too weak to protect plain (non-atomic) data shows up as a
+  race when the run exercises it. A wrong order among atomics alone is not reported.
 
 ## Syntax you need
 ```cpp
@@ -33,7 +32,7 @@ while (!dial.compare_exchange_weak(seen, seen * 2)) // fails: seen is refreshed
 flag.store(true, std::memory_order_release);
 bool ready = flag.load(std::memory_order_acquire);
 
-std::atomic_flag used;                              // the one guaranteed lock-free type
+std::atomic_flag used;                              // always lock-free (atomic<T> need not be)
 bool was_used = used.test_and_set();                // sets it, returns the old value
 used.clear();                                       // both take a memory order
 

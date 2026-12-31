@@ -28,11 +28,14 @@ A fuzz target needs clang. In a CMake project, guard it:
 ```cmake
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
   add_executable(fuzz_zoo fuzz/fuzz_zoo.cpp)          # no main(): libFuzzer has one
-  target_compile_options(fuzz_zoo PRIVATE -fsanitize=fuzzer,address,undefined -g)
+  target_compile_options(fuzz_zoo PRIVATE -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all -g)
   target_link_options(fuzz_zoo PRIVATE -fsanitize=fuzzer,address,undefined)
-  target_link_libraries(fuzz_zoo PRIVATE zoo_core)    # build zoo_core sanitized too
+  target_link_libraries(fuzz_zoo PRIVATE zoo_core)    # build zoo_core instrumented too (below)
 endif()
 ```
+`zoo_core` needs `-fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all` as well:
+without `fuzzer-no-link` the fuzzer cannot see which branches its inputs reach, and without
+`-fno-sanitize-recover` UBSan only prints and the run carries on.
 
 ## Exercises
 Fix the cause, not the symptom. This lesson is always built with the sanitizers on.
@@ -46,7 +49,7 @@ Fix the cause, not the symptom. This lesson is always built with the sanitizers 
 
 For 5 and 6, from this folder:
 ```sh
-clang++ -std=c++20 -g -O1 -fsanitize=fuzzer,address,undefined fuzz_target.cpp frame.cpp -o /tmp/fuzz_frame
+clang++ -std=c++20 -g -O1 -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all fuzz_target.cpp frame.cpp -o /tmp/fuzz_frame
 /tmp/fuzz_frame -max_total_time=30 -artifact_prefix=/tmp/        # a crash leaves its input in /tmp
 /tmp/fuzz_frame /tmp/crash-<hash>                                # replays that one input
 ```

@@ -1,6 +1,4 @@
 # 04. OpenMP
-
-**Book:** read *A Tour of C++* (3rd ed.) §13.6 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §13.6, §18.2 (OpenMP itself is not in the book: see the GCC libgomp manual) · Builds on: L01, 04-concurrency L01, L05 · Prepares: stages 7–8
 
 ## Coming from other languages

@@ -1,13 +1,13 @@
 # 04. Recursive parsing
-
-**Book:** read *A Tour of C++* (3rd ed.) §15.4, §16.3 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §2.5, §15.4.1, §16.3 · Builds on: core L07, L11, L13 and L02 · Prepares: benchlab's JSON config and baseline parser
 
 ## Coming from other languages
-- No dynamic "any value" type. `std::variant` is a closed set of types; you must say which you hold.
+- No dynamic typing. `std::variant` is a closed set of types and you must say which you hold
+  (`std::any` takes any copyable type, but you still name the type to get the value back).
 - A type can contain itself only through indirection, such as a `std::vector` of itself.
 - `text[text.size()]` on a `string_view` is out of bounds: check before every look ahead.
-- `<cctype>` functions need an `unsigned char`; a plain `char` above 127 is undefined behaviour.
+- `<cctype>` functions need an `unsigned char`; passing a negative `char` (a byte above 127 here) is
+  undefined behaviour.
 - Recursion uses the real stack. Deep input crashes the program unless you set a limit.
 
 ## Syntax you need

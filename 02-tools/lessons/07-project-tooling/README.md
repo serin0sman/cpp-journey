@@ -1,5 +1,5 @@
 # 07. Project tooling
-Book: not covered; see `git help <command>` and the clang-format, clang-tidy and GitHub Actions documentation · Builds on: core L01, L01 · Prepares: stage 11 (worth reading before stage 1)
+Book: not covered; see `git help <command>` and the clang-format, clang-tidy and GitHub Actions documentation · Builds on: core L01 and this module's L01 · Prepares: stage 11 (worth reading before stage 1)
 
 No `tests.cpp` here: you practise on your own capstone, and each exercise says when you are done.
 
@@ -27,7 +27,7 @@ git check-ignore -v build/x.o     # which .gitignore line hides this file
 `*.log`, `!keep.log` (an exception). They do not affect files that are already committed.
 
 ## clang-format and clang-tidy
-Each reads a settings file from the source file's folder or one above it.
+Each reads a settings file from the source file's folder or any folder above it.
 ```yaml
 # .clang-format
 BasedOnStyle: LLVM
@@ -63,7 +63,7 @@ jobs:
       run:
         working-directory: greet        # where this project's CMakeLists.txt is
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.type }}
       - run: cmake --build build

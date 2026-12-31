@@ -1,6 +1,4 @@
 # 01. Build and link
-
-**Book:** read *A Tour of C++* (3rd ed.) §1.2, §3.1–3.3 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §1.2, §1.3, §3.2, §3.3 · Builds on: nothing · Prepares: capstone stages 0 and 9, and the build/test loop of all of them
 
 ## Coming from other languages
@@ -10,7 +8,7 @@ Book: A Tour of C++ (3rd ed) §1.2, §1.3, §3.2, §3.3 · Builds on: nothing ·
 - `#include` pastes the file's text; it is not an import. `#pragma once` stops a double paste.
 - `using namespace x;` pulls in every name from `x`. Never write it in a header.
 - Declaration = signature + `;`. Definition = signature + body. Declare as often as you like, define
-  **exactly once** in the program. `inline` functions are the exception: they may be defined in a header.
+  **exactly once** in the program. `inline` functions are one exception: they may be defined in a header.
 
 ## Syntax you need
 ```cpp

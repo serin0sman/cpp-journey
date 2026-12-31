@@ -1,6 +1,4 @@
 # 02. Locks and condition variables
-
-**Book:** read *A Tour of C++* (3rd ed.) §18.3.1, §18.4 first. The lesson adds what you need beyond it.
 Book: A Tour of C++ (3rd ed) §18.3.1, §18.4 · Builds on: L01, 01-core L05 (classes), L08 (RAII) · Prepares: stages 1-4 and 7 (the queue, shutdown)
 
 ## Coming from other languages

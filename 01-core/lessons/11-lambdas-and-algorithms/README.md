@@ -1,7 +1,5 @@
 # 11. Lambdas and algorithms
-
-**Book:** read *A Tour of C++* (3rd ed.) §7.3, §13.1–13.5 first. The lesson adds what you need beyond it.
-Book: A Tour of C++ (3rd ed) §7.3.2, §7.3.3, §13.1 to §13.5, §14.1, §14.2, §17.3 · Builds on: L02, L04, L10 · Prepares: capstone stage 7 (searching the unit table)
+Book: A Tour of C++ (3rd ed) §7.3.2, §7.3.3, §13.1 to §13.5, §14.1, §14.2, §14.4, §17.3 · Builds on: L02, L04, L10 · Prepares: capstone stage 7 (searching the unit table)
 
 ## Coming from other languages
 - A lambda says what it captures. `[x]` copies `x` **when the lambda is made**; later changes
@@ -11,7 +9,7 @@ Book: A Tour of C++ (3rd ed) §7.3.2, §7.3.3, §13.1 to §13.5, §14.1, §14.2,
 - `std::remove_if` does not shrink a container. `std::erase_if` (C++20) does.
 - `std::accumulate` takes its result type from the starting value you pass.
 - A sort comparator must behave like `<`, never like `<=`.
-- Views are lazy and own nothing: do not return a view of a local.
+- Views are lazy. A view of a named container does not own it: do not return a view of a local.
 
 ## Syntax you need
 ```cpp
