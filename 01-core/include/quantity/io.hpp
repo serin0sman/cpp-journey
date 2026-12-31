@@ -75,6 +75,13 @@ std::string unit_expression(const std::array<int, 7>& exponents);
 ///   return text;
 /// Mark it `constexpr` only if you can do so cleanly; string formatting is
 /// normally a runtime concern (R6 says "where it reasonably can").
+// YOUR TASK: implement to_string.
+//   1. Format q.value() with a default std::ostringstream (`os << q.value()`),
+//      so 3.0 prints as "3" and 9.81 as "9.81".
+//   2. If detail::unit_expression(dimension_exponents<Dim>()) is non-empty,
+//      append ' ' followed by it; dimensionless quantities print just the
+//      number. The exact canonical format is in the file comment above.
+//   Tests: tests/test_io.cpp (including format -> parse round-trips).
 template <class Dim, class Rep>
 std::string to_string(const Quantity<Dim, Rep>& q) {
     (void)q;

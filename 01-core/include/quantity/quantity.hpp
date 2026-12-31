@@ -102,6 +102,15 @@ public:
     ///    (SI value = `value * Unit::ratio`).
     ///  - A `Unit` whose dimension is not exactly `Dim` must fail to compile.
     ///  - Mark `constexpr` once implemented.
+    // YOUR TASK: implement from<Unit>.
+    //   1. Add the dimension check from the TODO below so a unit of another
+    //      dimension is rejected at compile time.
+    //   2. Return Quantity<Dim>{value * Unit::ratio::num / Unit::ratio::den},
+    //      casting the ratio to Rep; multiply before dividing (100 cm -> 1 m
+    //      stays exact).
+    //   3. Mark the function `constexpr`.
+    //   Tests: tests/test_units.cpp. No scaffold compile-fail case covers
+    //   from<Unit> with a wrong unit — add one of your own (R8).
     template <class Unit>
         requires UnitLike<Unit>
     static Quantity from(Rep value) {
@@ -124,6 +133,12 @@ public:
     ///    the original value for every unit U.
     ///  - A `Unit` whose dimension is not exactly `Dim` must fail to compile.
     ///  - Mark `constexpr` once implemented.
+    // YOUR TASK: implement in<Unit>.
+    //   1. Add the dimension check from the TODO below.
+    //   2. Return value_ * Unit::ratio::den / Unit::ratio::num — the inverse
+    //      scaling of from<Unit>.
+    //   3. Mark the function `constexpr`.
+    //   Tests: tests/test_units.cpp; compile_fail/conversion_to_wrong_unit.cpp.
     template <class Unit>
         requires UnitLike<Unit>
     Rep in() const {
@@ -152,6 +167,11 @@ private:
 
 /// Same-dimension addition. `Quantity<Length>{2} + Quantity<Length>{3}` is
 /// `Quantity<Length>{5}`. Mismatched dimensions must fail to compile.
+// YOUR TASK: implement addition.
+//   1. Add the same-dimension static_assert from the TODO below; the compiler
+//      diagnostic must name both dimensions (cases.json expects Length, Time).
+//   2. Return Quantity<D1, R1>{lhs.value() + rhs.value()} and mark `constexpr`.
+//   Tests: tests/test_quantity.cpp; compile_fail/add_length_and_time.cpp.
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator+(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1> {
@@ -164,6 +184,10 @@ auto operator+(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1> {
 
 /// Same-dimension subtraction (`lhs - rhs`). Mismatched dimensions must fail
 /// to compile with the same "cannot add or subtract" diagnostic as `+`.
+// YOUR TASK: implement subtraction.
+//   1. Add the same-dimension static_assert from the TODO below.
+//   2. Return Quantity<D1, R1>{lhs.value() - rhs.value()} and mark `constexpr`.
+//   Tests: tests/test_quantity.cpp; same compile-fail requirement as `+`.
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator-(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1> {
@@ -175,6 +199,9 @@ auto operator-(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1> {
 }
 
 /// Negation. `-Quantity<Length>{2}` is `Quantity<Length>{-2}`.
+// YOUR TASK: implement unary negation.
+//   Return Quantity<D, R>{-q.value()} and mark `constexpr`. No dimension check
+//   is needed because the dimension does not change. Tests: test_quantity.cpp.
 template <class D, class R>
 auto operator-(Quantity<D, R> q) -> Quantity<D, R> {
     (void)q;
@@ -183,6 +210,11 @@ auto operator-(Quantity<D, R> q) -> Quantity<D, R> {
 
 /// Dimension-composing multiplication: `Length * Time` has dimension
 /// `multiply_dimensions<Length, Time>`. Any two dimensions may be multiplied.
+// YOUR TASK: implement quantity * quantity.
+//   Return Quantity<multiply_dimensions<D1, D2>, R1>{lhs.value() * rhs.value()};
+//   the composed return dimension is already in the signature. Mark `constexpr`.
+//   Any two dimensions may be multiplied, so no static_assert is needed.
+//   Tests: tests/test_quantity.cpp.
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator*(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs)
@@ -193,6 +225,11 @@ auto operator*(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs)
 }
 
 /// Dimension-composing division: `Length / Time` has dimension `Velocity`.
+// YOUR TASK: implement quantity / quantity.
+//   Return Quantity<divide_dimensions<D1, D2>, R1>{lhs.value() / rhs.value()};
+//   the composed return dimension is already in the signature. Mark `constexpr`.
+//   Any two dimensions may be divided, so no static_assert is needed.
+//   Tests: tests/test_quantity.cpp.
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator/(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs)
@@ -203,6 +240,9 @@ auto operator/(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs)
 }
 
 /// Scale a quantity by a scalar, keeping its dimension: `2.0 * 3.0_m`.
+// YOUR TASK: implement quantity * scalar.
+//   Return Quantity<D, R>{q.value() * static_cast<R>(scalar)} and mark
+//   `constexpr`; the dimension is unchanged. Tests: tests/test_quantity.cpp.
 template <class D, class R, class S>
     requires std::convertible_to<S, R>
 auto operator*(Quantity<D, R> q, S scalar) -> Quantity<D, R> {
@@ -212,6 +252,10 @@ auto operator*(Quantity<D, R> q, S scalar) -> Quantity<D, R> {
 }
 
 /// Scale a quantity by a scalar: `3.0_m * 2.0`.
+// YOUR TASK: implement scalar * quantity.
+//   Return Quantity<D, R>{static_cast<R>(scalar) * q.value()} and mark
+//   `constexpr`; same result as the other scalar multiply.
+//   Tests: tests/test_quantity.cpp.
 template <class D, class R, class S>
     requires std::convertible_to<S, R>
 auto operator*(S scalar, Quantity<D, R> q) -> Quantity<D, R> {
@@ -221,6 +265,9 @@ auto operator*(S scalar, Quantity<D, R> q) -> Quantity<D, R> {
 }
 
 /// Divide a quantity by a scalar, keeping its dimension: `6.0_m / 2.0`.
+// YOUR TASK: implement quantity / scalar.
+//   Return Quantity<D, R>{q.value() / static_cast<R>(scalar)} and mark
+//   `constexpr`; the dimension is unchanged. Tests: tests/test_quantity.cpp.
 template <class D, class R, class S>
     requires std::convertible_to<S, R>
 auto operator/(Quantity<D, R> q, S scalar) -> Quantity<D, R> {
@@ -231,6 +278,10 @@ auto operator/(Quantity<D, R> q, S scalar) -> Quantity<D, R> {
 
 /// Divide a scalar by a quantity, inverting the dimension:
 /// `1.0 / 2.0_s` has dimension `Frequency`.
+// YOUR TASK: implement scalar / quantity.
+//   Return Quantity<inverse_dimension<D>, R>{static_cast<R>(scalar) / q.value()};
+//   the inverted return dimension is already in the signature. Mark `constexpr`.
+//   Tests: tests/test_quantity.cpp.
 template <class D, class R, class S>
     requires std::convertible_to<S, R>
 auto operator/(S scalar, Quantity<D, R> q) -> Quantity<inverse_dimension<D>, R> {
@@ -240,6 +291,12 @@ auto operator/(S scalar, Quantity<D, R> q) -> Quantity<inverse_dimension<D>, R> 
 }
 
 /// Same-dimension `+=`. Mismatched dimensions must fail to compile.
+// YOUR TASK: implement +=.
+//   1. Add the same-dimension static_assert from the TODO below.
+//   2. Update lhs, e.g. lhs = Quantity<D1, R1>{lhs.value() + rhs.value()},
+//      and return lhs. Mark `constexpr`.
+//   Tests: tests/test_quantity.cpp; compile-fail/add_length_and_time.cpp
+//   (same-dimension rule as `+`).
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator+=(Quantity<D1, R1>& lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1>& {
@@ -251,6 +308,11 @@ auto operator+=(Quantity<D1, R1>& lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1>
 }
 
 /// Same-dimension `-=`. Mismatched dimensions must fail to compile.
+// YOUR TASK: implement -=.
+//   1. Add the same-dimension static_assert from the TODO below.
+//   2. Update lhs, e.g. lhs = Quantity<D1, R1>{lhs.value() - rhs.value()},
+//      and return lhs. Mark `constexpr`.
+//   Tests: tests/test_quantity.cpp; same compile-fail rule as `-`.
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator-=(Quantity<D1, R1>& lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1>& {
@@ -264,6 +326,11 @@ auto operator-=(Quantity<D1, R1>& lhs, Quantity<D2, R2> rhs) -> Quantity<D1, R1>
 /// Integer power: `pow<2>(3.0_m)` is an `Area` of 9 m^2, `pow<-1>(2.0_s)` is a
 /// `Frequency` of 0.5 Hz, `pow<0>(q)` is a dimensionless 1. Negative and zero
 /// exponents are allowed; fractional powers are out of scope by design.
+// YOUR TASK: implement pow<N>.
+//   Compute q.value()^N: multiply N times for N > 0, return R{1} for N == 0,
+//   and return R{1} / value^(-N) for N < 0. The return dimension
+//   dimension_power<D, N> is already in the signature. Keep it `constexpr`
+//   (use a loop, not std::pow). Tests: tests/test_quantity.cpp.
 template <int N, class D, class R>
 auto pow(Quantity<D, R> q) -> Quantity<dimension_power<D, N>, R> {
     (void)q;
@@ -283,6 +350,12 @@ auto pow(Quantity<D, R> q) -> Quantity<dimension_power<D, N>, R> {
 /// values (use a tolerance in tests when a value came through a non-binary
 /// ratio). Mismatched dimensions must fail to compile with a "cannot compare"
 /// diagnostic.
+// YOUR TASK: implement equality.
+//   1. Add the same-dimension static_assert from the TODO below.
+//   2. Return lhs.value() == rhs.value() and mark `constexpr`.
+//   `!=` comes for free from C++20's rewritten candidates.
+//   Tests: tests/test_quantity.cpp; compile_fail/compare_length_and_time.cpp
+//   is the ordering analogue (same "cannot compare" rule).
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator==(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> bool {
@@ -295,6 +368,12 @@ auto operator==(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> bool {
 
 /// Three-way comparison of same-dimension quantities. Mismatched dimensions
 /// must fail to compile with a "cannot compare" diagnostic.
+// YOUR TASK: implement three-way comparison.
+//   1. Add the same-dimension static_assert from the TODO below; the compiler
+//      diagnostic must name both dimensions (cases.json expects Length, Time).
+//   2. Return lhs.value() <=> rhs.value() and mark `constexpr`.
+//   `<`, `<=`, `>`, `>=` are generated from this operator.
+//   Tests: tests/test_quantity.cpp; compile_fail/compare_length_and_time.cpp.
 template <class D1, class D2, class R1, class R2>
     requires std::same_as<R1, R2>
 auto operator<=>(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> std::partial_ordering {

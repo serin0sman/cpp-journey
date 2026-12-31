@@ -31,7 +31,8 @@ int main() {
     // algebra do the work: Length / (Time * Length) = 1 / Time = Frequency.
     const auto h0 = 70.0_km / (1.0_s * 3.0856775814913673e22_m);
 
-    // TODO: compute the Hubble time t_H = 1 / H0 and print it.
+    // YOUR TASK: compute the Hubble time t_H = 1 / H0 and print it, then
+    // replace the placeholder line at the bottom of main().
     //   * `1.0 / h0` inverts the dimension to Time.
     //   * `to_string(q)` (or `std::cout << q`) formats a quantity in SI base
     //     units: h0 -> "... s^-1", t_H -> "... s".

@@ -42,6 +42,14 @@ If you see any failure that is not one of these, treat it as a scaffold bug and 
 
 ## What you implement
 
+Every function you must implement is marked with a `// YOUR TASK:` comment directly
+above it. The comment says what to do, what to add inside the body, and which tests
+check it. Find them all with:
+
+```sh
+grep -rn 'YOUR TASK' include src examples
+```
+
 1. **Literals** (`units.hpp`): all 24 `operator""_*` stubs become one-liners calling `Quantity<Dim>::from<Unit>(static_cast<double>(value))`.
 2. **Unit conversions** (`quantity.hpp`): `Quantity::from<Unit>` and `Quantity::in<Unit>` — scale by `Unit::ratio` and reject a unit whose dimension is not `Dim` (the first compile-fail constraint).
 3. **Quantity semantics** (`quantity.hpp`): `+`, `-`, unary `-`, `*`, `/`, scalar `*` / `/` / scalar-divided-by-quantity, `+=`, `-=`, `pow<N>`, `==`, `<=>` (which supplies `<`, `<=`, `>`, `>=`; `==` supplies `!=`).

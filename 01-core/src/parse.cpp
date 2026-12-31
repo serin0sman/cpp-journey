@@ -4,7 +4,7 @@
 
 namespace quantity::detail {
 
-// TODO: implement the quantity parser here.
+// YOUR TASK: implement parse_text below.
 //
 // Follow the grammar, error kinds and positions documented at the top of
 // include/quantity/parse.hpp. The tests in tests/test_parse.cpp are the

@@ -238,10 +238,12 @@ static_assert(Year::ratio::num == 31557600);
 //     2.5_cm  ==  Quantity<Length>::from<Centimeter>(2.5)
 //     1.0_N   ==  Quantity<Force>::from<Newton>(1.0)
 //
-// TODO: implement every literal below. Replace the throw with
+// YOUR TASK: implement every literal below (one line each) as
 //     return Quantity<Dim>::from<Unit>(static_cast<double>(value));
-// (kept non-constexpr for now because `from` is a TODO stub; mark them
-// `constexpr` once that works — see R6).
+// Each literal's comment gives the unit tag and the SI value it must produce;
+// the return type already names the dimension. They are non-constexpr for now
+// because `from` is a TODO stub — mark each `constexpr` once `from` works (R6).
+// Tests: tests/test_units.cpp converts every literal back to its SI base unit.
 //
 // Integer literals such as `1_m` are not provided: write `1.0_m`.
 //
@@ -251,102 +253,126 @@ static_assert(Year::ratio::num == 31557600);
 
 namespace literals {
 
+// YOUR TASK (_m): 1.0_m -> 1 m via Quantity<Length>::from<Meter>
 inline Quantity<Length> operator""_m(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_m");
 }
+// YOUR TASK (_km): 1.0_km -> 1000 m via Quantity<Length>::from<Kilometer>
 inline Quantity<Length> operator""_km(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_km");
 }
+// YOUR TASK (_cm): 1.0_cm -> 0.01 m via Quantity<Length>::from<Centimeter>
 inline Quantity<Length> operator""_cm(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_cm");
 }
+// YOUR TASK (_mm): 1.0_mm -> 0.001 m via Quantity<Length>::from<Millimeter>
 inline Quantity<Length> operator""_mm(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_mm");
 }
 
+// YOUR TASK (_kg): 1.0_kg -> 1 kg via Quantity<Mass>::from<Kilogram>
 inline Quantity<Mass> operator""_kg(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_kg");
 }
+// YOUR TASK (_g): 1.0_g -> 0.001 kg via Quantity<Mass>::from<Gram>
 inline Quantity<Mass> operator""_g(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_g");
 }
 
+// YOUR TASK (_s): 1.0_s -> 1 s via Quantity<Time>::from<Second>
 inline Quantity<Time> operator""_s(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_s");
 }
+// YOUR TASK (_ms): 1.0_ms -> 0.001 s via Quantity<Time>::from<Millisecond>
 inline Quantity<Time> operator""_ms(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_ms");
 }
+// YOUR TASK (_min): 1.0_min -> 60 s via Quantity<Time>::from<Minute>
 inline Quantity<Time> operator""_min(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_min");
 }
+// YOUR TASK (_h): 1.0_h -> 3600 s via Quantity<Time>::from<Hour>
 inline Quantity<Time> operator""_h(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_h");
 }
+// YOUR TASK (_d): 1.0_d -> 86400 s via Quantity<Time>::from<Day>
 inline Quantity<Time> operator""_d(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_d");
 }
+// YOUR TASK (_yr): 1.0_yr -> 31557600 s (Julian year) via Quantity<Time>::from<Year>
 inline Quantity<Time> operator""_yr(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_yr");
 }
 
+// YOUR TASK (_A): 1.0_A -> 1 A via Quantity<Current>::from<Ampere>
 inline Quantity<Current> operator""_A(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_A");
 }
+// YOUR TASK (_K): 1.0_K -> 1 K via Quantity<Temperature>::from<Kelvin>
 inline Quantity<Temperature> operator""_K(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_K");
 }
+// YOUR TASK (_mol): 1.0_mol -> 1 mol via Quantity<Amount>::from<Mole>
 inline Quantity<Amount> operator""_mol(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_mol");
 }
+// YOUR TASK (_cd): 1.0_cd -> 1 cd via Quantity<LuminousIntensity>::from<Candela>
 inline Quantity<LuminousIntensity> operator""_cd(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_cd");
 }
 
+// YOUR TASK (_N): 1.0_N -> 1 kg*m/s^2 via Quantity<Force>::from<Newton>
 inline Quantity<Force> operator""_N(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_N");
 }
+// YOUR TASK (_J): 1.0_J -> 1 kg*m^2/s^2 via Quantity<Energy>::from<Joule>
 inline Quantity<Energy> operator""_J(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_J");
 }
+// YOUR TASK (_W): 1.0_W -> 1 kg*m^2/s^3 via Quantity<Power>::from<Watt>
 inline Quantity<Power> operator""_W(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_W");
 }
+// YOUR TASK (_Pa): 1.0_Pa -> 1 kg/m/s^2 via Quantity<Pressure>::from<Pascal>
 inline Quantity<Pressure> operator""_Pa(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_Pa");
 }
+// YOUR TASK (_Hz): 1.0_Hz -> 1 s^-1 via Quantity<Frequency>::from<Hertz>
 inline Quantity<Frequency> operator""_Hz(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_Hz");
 }
+// YOUR TASK (_C): 1.0_C -> 1 A*s via Quantity<Charge>::from<Coulomb>
 inline Quantity<Charge> operator""_C(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_C");
 }
+// YOUR TASK (_V): 1.0_V -> 1 kg*m^2/s^3/A via Quantity<Voltage>::from<Volt>
 inline Quantity<Voltage> operator""_V(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_V");
 }
+// YOUR TASK (_ohm): 1.0_ohm -> 1 kg*m^2/s^3/A^2 via Quantity<Resistance>::from<Ohm>
 inline Quantity<Resistance> operator""_ohm(long double value) {
     (void)value;
     throw std::logic_error("TODO: implement quantity::literals::operator\"\"_ohm");
