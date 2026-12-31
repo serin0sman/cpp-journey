@@ -37,6 +37,10 @@ delete[] cells;                                 // only you can free them
 `new[]` and `delete[]` appear only in exercise 5. Normally a `std::vector` does this for you.
 
 ## Exercises (`exercises.hpp`; definitions in `exercises.cpp`), easiest first
+**Write your code in `exercises.cpp`, plus one data member in `exercises.hpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson09 "[ex1]"`.
+
 1. `take_all`: hand over a whole container without copying its strings.
 2. `Mailbox::deliver`: a "sink" parameter that the class keeps.
 3. `concatenate`: move elements one by one. Watch the type of your loop variable.

@@ -28,6 +28,10 @@ template <class U> struct Icon<U*>   { static char get() { return '*'; } };   //
 ```
 
 ## Exercises (in `exercises.hpp`, easiest first)
+**Write your code in `exercises.hpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson10 "[ex1]"`.
+
 1. `largest`: a function template, `std::optional` for the empty case (L07).
 2. `repeat<N>`: a value as a template argument.
 3. `FixedStack<T, N>`: a class template on top of `std::array`, no heap.

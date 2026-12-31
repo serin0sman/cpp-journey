@@ -35,6 +35,10 @@ Move assignment `x = std::move(y);` takes the pointer out of `y` *before* it des
 `x.reset(y.get())` is not a transfer: two owners would then free the same object.
 
 ## Exercises (in `exercises.hpp`, easiest first)
+**Write your code in `exercises.hpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson08 "[ex1]"`.
+
 1. `Tracer`: write a constructor and a destructor, and watch the order they run in.
 2. `Ticket`: an RAII owner for a take-it, give-it-back resource (a stand-in for files and
    locks). Copying a `Ticket` must not compile.

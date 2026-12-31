@@ -1,4 +1,6 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+//
 // Lesson 13: text parsing and formatting. Define the functions in exercises.cpp.
 
 #include <cstddef>  // std::size_t

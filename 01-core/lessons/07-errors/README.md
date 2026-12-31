@@ -35,6 +35,10 @@ std::string label = "lane " + std::to_string(3);     // <string>
 ```
 
 ## Exercises (declarations in `exercises.hpp`, definitions in `exercises.cpp`)
+**Write your code in `exercises.cpp`, plus the data members in `exercises.hpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson07 "[ex1]"`.
+
 1. `checked_divide`: throwing standard exceptions. One failing case is easy to miss (L02).
 2. `try_divide`: `try`/`catch` and `std::optional` in a `noexcept` function.
 3. `ColourError`: your own exception type carrying data.

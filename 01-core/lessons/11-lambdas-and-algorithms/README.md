@@ -34,6 +34,10 @@ for (int x : v | std::views::transform([](int n) { return -n; })) { }  // each o
 ```
 
 ## Exercises (in `exercises.hpp` and `exercises.cpp`, easiest first)
+**Write your code in `exercises.cpp` (exercise 5 goes in `exercises.hpp`).** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson11 "[ex1]"`.
+
 Use an algorithm or view where one fits.
 1. `count_longer_than`: count with a capturing lambda.
 2. `find_by_code`: search a table, `std::optional` for "not there" (L04).

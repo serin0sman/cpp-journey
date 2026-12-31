@@ -62,6 +62,10 @@ The line shown is a caller, not the place where the body belongs.
 The header was pasted into `exercises.cpp` and `tests.cpp`, so both object files got a `square`.
 
 ## Exercises (look for `YOUR TASK`)
+**Write your code in `exercises.cpp` (exercise 2 goes in `exercises.hpp`).** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson01 "[ex1]"`.
+
 1. `seconds_in`: define a function that is declared elsewhere.
 2. `square`: a definition that lives in a header.
 3. `shop::line_total` and `shop::bulk::line_total`: one name, two namespaces. The bulk one should reuse

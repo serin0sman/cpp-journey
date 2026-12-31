@@ -31,6 +31,10 @@ Rule of thumb: small things (`int`, `double`) by value; bigger things by `const 
 function must change the argument; `T*` when "nothing" is a legal answer. Return results by value.
 
 ## Exercises (in `exercises.cpp`; the exact contracts are in `exercises.hpp`)
+**Write your code in `exercises.cpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson03 "[ex1]"`.
+
 1. `swap_values`: reference parameters. (`std::swap` exists; write it yourself this once.)
 2. `translate` and `translated`: the same job by mutation and by value.
 3. `min_max`: walk an array with `std::size_t`, return two answers in a struct.

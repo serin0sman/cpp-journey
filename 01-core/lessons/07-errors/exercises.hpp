@@ -1,4 +1,7 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+// You also add the data members of ColourError in this file (see below).
+//
 // Lesson 07: errors. Define these in exercises.cpp.
 
 #include <cstddef>  // std::size_t
@@ -25,7 +28,9 @@ public:
     std::size_t position() const noexcept;
 
 private:
-    // YOUR TASK: data members
+    // ---- YOUR TASK (exercise 3): ColourError members --------------------
+    // Do:      Add a ColourErrorKind member and a std::size_t member for
+    //          the position.
 };
 
 // Exercise 4. Read "#RRGGBB" (hex digits, either case; nothing else around it).

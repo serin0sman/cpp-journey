@@ -38,6 +38,10 @@ switch (key) {                            // integers, chars and enums only
 The book only gets to `static_cast` in §5.2.3; see also cppreference, "static_cast conversion".
 
 ## Exercises (in `exercises.cpp`; the exact contracts are in `exercises.hpp`)
+**Write your code in `exercises.cpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson02 "[ex1]"`.
+
 1. `average`: integer division and overflow both lurk. Which type should the arithmetic happen in?
 2. `difference`: unsigned subtraction cannot go negative. Convert first.
 3. `sum_up_to`: a `for` loop and a wide enough accumulator.

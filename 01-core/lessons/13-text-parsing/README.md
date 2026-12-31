@@ -30,6 +30,10 @@ std::string text = os.str();
 ```
 
 ## Exercises (in `exercises.hpp` and `exercises.cpp`, easiest first)
+**Write your code in `exercises.cpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson13 "[ex1]"`.
+
 1. `trim`: `string_view` in and out, no copies.
 2. `parse_int`: `std::from_chars`, and the whole text must be used.
 3. `split`: `find` and `substr`.

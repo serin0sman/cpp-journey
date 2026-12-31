@@ -1,4 +1,7 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+// You also add the data member of JobQueue in this file (see below).
+//
 // Lesson 09: copy and move. Define the functions in exercises.cpp.
 
 #include <cstddef>  // std::size_t
@@ -37,7 +40,9 @@ public:
     std::size_t size() const;
 
 private:
-    // YOUR TASK: data members
+    // ---- YOUR TASK (exercise 4): JobQueue member ------------------------
+    // Do:      Add a container that keeps jobs in order, such as
+    //          std::deque<std::unique_ptr<std::string>> (from <deque>).
 };
 
 // Exercise 5. Owns a heap array of int, allocated with new[] (this once).

@@ -1,4 +1,6 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+//
 // Lesson 03: values, references and pointers. Define these in exercises.cpp.
 
 #include <cstddef>    // std::size_t

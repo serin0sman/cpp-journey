@@ -1,4 +1,7 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+// The one exception is exercise 2 (square), which you write in this file.
+//
 // Lesson 01. A header holds DECLARATIONS: "this function exists, with this
 // signature". A DEFINITION adds the body; most bodies are in exercises.cpp.
 
@@ -6,15 +9,17 @@
 
 // --- Exercise 1 -------------------------------------------------------------
 // The number of seconds in `hours` hours, `minutes` minutes, `seconds` seconds.
-// YOUR TASK: define it in exercises.cpp.
 int seconds_in(int hours, int minutes, int seconds);
 
 // --- Exercise 2 -------------------------------------------------------------
 // `x` multiplied by itself. Defined right here in the header, hence `inline`.
-// YOUR TASK: write the body.
+// ---- YOUR TASK (exercise 2): square -------------------------------------
+// Takes:   x (int)
+// Returns: int, x multiplied by x
+// Do:      Write it here in the header and keep the word `inline`.
+// Example: square(-3) returns 9
 inline int square(int x) {
-    (void)x;  // silences "unused parameter"; delete this once you use x
-    throw std::logic_error("TODO: square");
+    return x*x;
 }
 
 // --- Exercise 3 -------------------------------------------------------------

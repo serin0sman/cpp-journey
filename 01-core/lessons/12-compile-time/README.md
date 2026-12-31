@@ -39,6 +39,10 @@ std::ratio_greater_v<A, B>
 ```
 
 ## Exercises (in `exercises.hpp`, easiest first)
+**Write your code in `exercises.hpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson12 "[ex1]"`.
+
 1. `count_char`: a `constexpr` function with a loop.
 2. `widened_t`: an alias built from type traits.
 3. `byte_count`: `if constexpr` on the kind of type.

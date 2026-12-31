@@ -31,6 +31,10 @@ using namespace bytes::literals;                              // bring suffixes 
 ```
 
 ## Exercises (declarations in `exercises.hpp`, definitions in `exercises.cpp`)
+**Write your code in `exercises.cpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson06 "[ex1]"`.
+
 1. `Vec2` `+=`, `+`, binary `-`, unary `-`: member versus free function.
 2. `Vec2 * int` and `int * Vec2`: can one be written in terms of the other?
 3. `Vec2` `==` and `<<`.

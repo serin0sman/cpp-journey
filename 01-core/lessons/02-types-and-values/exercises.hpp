@@ -1,4 +1,6 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+//
 // Lesson 02: types, values and arithmetic. Define these in exercises.cpp.
 
 #include <stdexcept>

@@ -43,6 +43,10 @@ pos = temps.erase(pos);                       // returns the iterator after the 
 ```
 
 ## Exercises (in `exercises.cpp`; the exact contracts are in `exercises.hpp`)
+**Write your code in `exercises.cpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson04 "[ex1]"`.
+
 1. `join`: range-`for` over strings.
 2. `first_repeat`: a set from the standard library and `std::optional`.
 3. `find_score`: map lookup with an iterator; mind the key type.

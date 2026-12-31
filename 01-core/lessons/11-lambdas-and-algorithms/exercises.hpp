@@ -1,4 +1,7 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+// The one exception is exercise 5 (make_counter), which you write in this file.
+//
 // Lesson 11: lambdas and algorithms. Define the functions in exercises.cpp
 // (make_counter is defined here).
 
@@ -30,8 +33,13 @@ double stock_value(const std::vector<Book>& books);
 
 // Exercise 5. A callable that returns `first`, then first + 1, and so on, one
 // step per call. Two counters do not affect each other.
+// ---- YOUR TASK (exercise 5): make_counter -------------------------------
+// Takes:   first (int): where to start counting
+// Returns: a lambda that gives first, then first + 1, and so on, one per
+//          call
+// Example: make_counter(5) gives 5, 6, 7
+// Hint:    [first]() mutable { ... }
 inline auto make_counter(int first) {
-    // YOUR TASK: capture what you need and replace the body.
     (void)first;
     return []() -> int { throw std::logic_error("TODO: make_counter"); };
 }

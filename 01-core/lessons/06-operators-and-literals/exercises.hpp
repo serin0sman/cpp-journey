@@ -1,4 +1,6 @@
 #pragma once
+// WHERE TO WRITE: exercises.cpp, which has the instructions.
+//
 // Lesson 06: operators and user-defined literals. Define these in exercises.cpp.
 
 #include <compare>

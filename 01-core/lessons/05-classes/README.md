@@ -37,6 +37,10 @@ switch (s) {                           // no default: the compiler warns if a va
 ```
 
 ## Exercises (declarations in `exercises.hpp`, definitions in `exercises.cpp`)
+**Write your code in `exercises.cpp`, plus the data members in `exercises.hpp`.** Each thing to write has a `YOUR TASK` comment above it
+saying what to do. Go top to bottom. The whole lesson must compile before any test runs.
+To run one exercise's tests after building: `./build/debug/lesson05 "[ex1]"`.
+
 1. `Clicker`: `const` member functions. The declaration and the definition must agree.
 2. `UserId`: `explicit` and a member initialiser list.
 3. `next` and `name`: `enum class` with `switch`.
