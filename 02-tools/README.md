@@ -8,9 +8,14 @@
 
 > **Driving question:** Can one command decide, with a stated confidence, whether a code change is a real performance regression rather than noise — and gate CI on that answer?
 
+## Step 1: lessons, Step 2: capstone
+
+1. Do [`lessons/`](lessons/) 01 to 07 in order (each has its own `README.md`); they build on all of module 01.
+2. Then build `benchlab` following [`docs/STAGES.md`](docs/STAGES.md).
+
 ## Scope
 
-- Case definitions, warmup, adaptive repetitions, per-case measurement
+- Case definitions, warmup, repetitions (adaptive counts are an optional extension), per-case measurement
 - Median/MAD/IQR + bootstrap confidence interval
 - Baseline storage; change detection with effect size and a statistical test
 - JSON + Markdown report; non-zero exit on a real regression

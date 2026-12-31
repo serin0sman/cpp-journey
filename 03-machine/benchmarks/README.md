@@ -17,4 +17,7 @@ perf stat -e cycles,instructions,cache-misses,branch-misses -- \
   --sizes 512 --warmup 0 --reps 1
 ```
 
+Those counters cover the whole process, setup included; `docs/SCAFFOLD.md` §6.4 shows how to
+isolate the kernel. The bench pins itself (`--core`), which overrides `taskset` (§4.2).
+
 State the machine, core, build type and versions with every number you keep.

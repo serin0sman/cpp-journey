@@ -110,6 +110,9 @@ struct VariantCheck {
 //   * The oracle reference is computed from pristine inputs before the
 //     candidate is called; C is filled with NaN first so unwritten elements and
 //     beta=1 accumulation are caught.
+//   * A, B and C are fenced by guard zones, also when empty: a write outside an
+//     operand fails the case, and so does a result that used a value read from
+//     outside A or B. ASan builds abort on any such read or write.
 VariantCheck check_variant(const minigemm_adapter::Variant& variant, bool is_float,
                            std::span<const Shape> shapes, Tolerance tolerance);
 

@@ -8,6 +8,12 @@
 
 > **Driving question:** How close to this machine's peak GFLOP/s can I push my own matrix multiply, and can I account for every remaining factor with a roofline, benchmarks, and the generated assembly?
 
+## Step 1: lessons, Step 2: capstone
+
+1. Work through [`lessons/`](lessons/) 01-06 (memory, measurement, compiler, SIMD, blocking and
+   roofline, register blocking and packing).
+2. Then build `minigemm` in the order of [`docs/STAGES.md`](docs/STAGES.md).
+
 ## Scope
 
 - Correct `C = A*B` for `float`/`double` across edge sizes (0, 1, odd, non-square, large)
@@ -51,7 +57,7 @@ Student acceptance (benchmark in **Release**, pinned):
 
 ```sh
 cmake --preset release && cmake --build --preset release
-ctest --preset release -L acceptance --output-on-failure
+ctest --preset release -L acceptance --output-on-failure   # correctness only, not speed
 ./build/release/minigemm_oracle_check --candidate student
 ./build/release/minigemm_bench --candidate student --json build/release/bench.json
 

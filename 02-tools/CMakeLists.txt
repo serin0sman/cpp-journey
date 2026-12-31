@@ -18,7 +18,7 @@ target_compile_options(benchlab_flags INTERFACE
 set(BENCHLAB_SANITIZER "none" CACHE STRING "Sanitizer: none, address, or thread")
 if(BENCHLAB_SANITIZER STREQUAL "address")
   target_compile_options(benchlab_flags INTERFACE
-    -fsanitize=address,undefined -fno-omit-frame-pointer -g
+    -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g
   )
   target_link_options(benchlab_flags INTERFACE -fsanitize=address,undefined)
 elseif(BENCHLAB_SANITIZER STREQUAL "thread")

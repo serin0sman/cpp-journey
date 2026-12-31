@@ -2,10 +2,13 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <exception>
 #include <limits>
 #include <type_traits>
 #include <utility>
+
+#include <sanitizer/asan_interface.h>  // the macros do nothing in non-ASan builds
 
 #include "aligned_buffer.hpp"
 #include "gemm_oracle.hpp"
@@ -28,6 +31,50 @@ void call_candidate(const minigemm_adapter::Variant& variant, int m, int n, int 
   }
 }
 
+// An operand of exactly `count` elements with a guard zone on either side, so a
+// variant that strays outside it is caught, also when count == 0. A stray write
+// changes a zone. A stray read returns `fill`: NaN for the inputs, which then
+// shows up in C. ASan builds stop at the faulting instruction instead.
+template <typename T>
+class GuardedBuffer {
+ public:
+  GuardedBuffer(std::size_t count, T fill) : count_(count), fill_(fill), storage_(count + 2 * kGuard) {
+    std::fill_n(storage_.data(), storage_.size(), fill);
+    ASAN_POISON_MEMORY_REGION(storage_.data(), kGuardBytes);
+    ASAN_POISON_MEMORY_REGION(data() + count_, kGuardBytes);
+  }
+
+  ~GuardedBuffer() { unpoison(); }
+
+  GuardedBuffer(const GuardedBuffer&) = delete;
+  GuardedBuffer& operator=(const GuardedBuffer&) = delete;
+
+  T* data() noexcept { return storage_.data() + kGuard; }
+
+  // Call after the variant has returned: true if both zones are untouched.
+  bool guards_intact() {
+    unpoison();
+    return holds_fill(storage_.data()) && holds_fill(data() + count_);
+  }
+
+ private:
+  static constexpr std::size_t kGuardBytes = AlignedBuffer<T>::kAlignment;  // keeps data() aligned
+  static constexpr std::size_t kGuard = kGuardBytes / sizeof(T);
+
+  void unpoison() { ASAN_UNPOISON_MEMORY_REGION(storage_.data(), storage_.size() * sizeof(T)); }
+
+  bool holds_fill(const T* zone) const {
+    for (std::size_t index = 0; index < kGuard; ++index) {
+      if (std::memcmp(zone + index, &fill_, sizeof(T)) != 0) return false;
+    }
+    return true;
+  }
+
+  std::size_t count_;
+  T fill_;
+  AlignedBuffer<T> storage_;
+};
+
 template <typename T>
 CaseResult run_case(const minigemm_adapter::Variant& variant, const Shape& shape, Tolerance tolerance) {
   CaseResult result;
@@ -36,9 +83,13 @@ CaseResult run_case(const minigemm_adapter::Variant& variant, const Shape& shape
   const std::size_t b_count = element_count(shape.k, shape.n);
   const std::size_t c_count = element_count(shape.m, shape.n);
 
-  AlignedBuffer<T> a(a_count);
-  AlignedBuffer<T> b(b_count);
-  AlignedBuffer<T> c(c_count);
+  // Inputs lie in [-1, 1), so no correct product comes near the guard value of C.
+  constexpr T kInputGuard = std::numeric_limits<T>::quiet_NaN();
+  constexpr T kOutputGuard = static_cast<T>(-1.2345e30);
+
+  GuardedBuffer<T> a(a_count, kInputGuard);
+  GuardedBuffer<T> b(b_count, kInputGuard);
+  GuardedBuffer<T> c(c_count, kOutputGuard);
   AlignedBuffer<T> reference(c_count);
 
   minigemm::oracle::fill_deterministic(a.data(), a_count, minigemm::oracle::kSeedA);
@@ -48,8 +99,16 @@ CaseResult run_case(const minigemm_adapter::Variant& variant, const Shape& shape
   std::fill(c.data(), c.data() + c_count, std::numeric_limits<T>::quiet_NaN());
   call_candidate(variant, shape.m, shape.n, shape.k, a.data(), b.data(), c.data());
 
+  const bool c_intact = c.guards_intact();
+  const bool a_intact = a.guards_intact();
+  const bool b_intact = b.guards_intact();
   result.compare = compare_arrays(c.data(), reference.data(), c_count, tolerance);
-  result.outcome = result.compare.ok() ? Outcome::pass : Outcome::fail;
+  if (!c_intact) {
+    result.message = "wrote outside C (before c[0], or at c[m*n] or beyond)";
+  } else if (!a_intact || !b_intact) {
+    result.message = "wrote outside A or B";
+  }
+  result.outcome = result.compare.ok() && result.message.empty() ? Outcome::pass : Outcome::fail;
   return result;
 }
 

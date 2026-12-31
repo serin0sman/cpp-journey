@@ -8,12 +8,22 @@
 
 > **Driving question:** Can I make physical units part of the type system — so `3.0_m / 2.0_s` is a velocity, adding a length to it is a compile error with a readable message, and valid code pays zero runtime cost?
 
+## How to work through this module
+
+**Step 1: lessons.** Work through [`lessons/`](lessons/) in order (01 to 13). Each one is a short read plus small exercises that teach the C++ this capstone needs, on problems that are smaller cousins of it.
+
+**Step 2: capstone.** Then build `quantity` one stage at a time with [`docs/STAGES.md`](docs/STAGES.md). Each stage lists the lessons to revisit and the command that runs its tests, for example `ctest --preset debug -L stage1`.
+
+## About the capstone
+
 This repo is the first level of the scaffold ladder (1 guided → 2 spec'd → 3 oracle → 4 contract → 5 free). Like a university assignment, you get the skeleton, behaviour contracts, build presets and a **failing acceptance suite** (your autograder). You write the implementation. Later capstones get less scaffolding and more design freedom.
 
 ## What is already here
 
 | Path | What it is | State |
 |---|---|---|
+| `lessons/` | Short lessons with exercises; a separate CMake project from the capstone | yours to work through first |
+| `docs/STAGES.md` | The capstone split into ordered stages, with one CTest label each (`cmake/stage_labels.cmake`) | follow it |
 | `include/quantity/dimensions.hpp` | Type-level dimension algebra: named exponent tags, `Dimensions`, `*`, `/`, integer `pow`, base + derived dimensions, `dimension_name`, `dimension_exponents` | provided — study it, extend the alias list if needed |
 | `include/quantity/quantity.hpp` | `Quantity<Dim, Rep>`: storage, constructors, `value()`, and the full API surface (`from`/`in`, arithmetic, scalar ops, comparisons, compound assignment, `pow`) with contracts | **TODO**: bodies and compatibility checks |
 | `include/quantity/units.hpp` | 24 unit tags (`Meter`, `Kilometer`, `Kilogram`, …) with `dimension` / `ratio` / `symbol`, `unit_info`, `kUnitCatalog`, and 24 literal stubs | unit data provided; **TODO**: the literals |
@@ -50,13 +60,15 @@ check it. Find them all with:
 grep -rn 'YOUR TASK' include src examples
 ```
 
-1. **Literals** (`units.hpp`): all 24 `operator""_*` stubs become one-liners calling `Quantity<Dim>::from<Unit>(static_cast<double>(value))`.
-2. **Unit conversions** (`quantity.hpp`): `Quantity::from<Unit>` and `Quantity::in<Unit>` — scale by `Unit::ratio` and reject a unit whose dimension is not `Dim` (the first compile-fail constraint).
-3. **Quantity semantics** (`quantity.hpp`): `+`, `-`, unary `-`, `*`, `/`, scalar `*` / `/` / scalar-divided-by-quantity, `+=`, `-=`, `pow<N>`, `==`, `<=>` (which supplies `<`, `<=`, `>`, `>=`; `==` supplies `!=`).
-4. **Constraints and diagnostics** (`quantity.hpp`): add the same-dimension `static_assert`s to `+`, `-`, `+=`, `-=`, `==`, `<=>` and the unit-dimension checks to `from`/`in`, so the three failing compile-fail cases are rejected with an understandable message. Suggested wording is in the TODOs; `cases.json` is the exact spec.
-5. **Parser** (`src/parse.cpp`): implement `detail::parse_text` against the grammar and error contract in `parse.hpp` — numbers, unit factors, `*` / `/` / implicit multiplication, signed integer exponents, scale factors, and every `ParseErrorKind` with its position and required wording.
-6. **Formatter** (`io.hpp`): implement `to_string` using `detail::unit_expression`; the canonical format is specified in `io.hpp`.
-7. **Consumer example** (`examples/hubble.cpp`): compute `t_H = 1 / H0` as a quantity, print `H0` and `t_H` in SI base units and `t_H` in Gyr. The formula line for `H0` and the expected output are already there.
+The list is in the order to do it (see [docs/STAGES.md](docs/STAGES.md) for the stage-by-stage plan):
+
+1. **Unit conversions** (`quantity.hpp`, stage 1): `Quantity::from<Unit>` and `Quantity::in<Unit>` — scale by `Unit::ratio` and reject a unit whose dimension is not `Dim` (the first compile-fail constraint). This comes before the literals because they call `from<Unit>`.
+2. **Literals** (`units.hpp`, stage 2): all 24 `operator""_*` stubs become one-liners calling `Quantity<Dim>::from<Unit>(static_cast<double>(value))`.
+3. **Quantity semantics** (`quantity.hpp`, stages 3 and 4): `+`, `-`, unary `-`, `*`, `/`, scalar `*` / `/` / scalar-divided-by-quantity, `+=`, `-=`, then `pow<N>`, `==`, `<=>` (which supplies `<`, `<=`, `>`, `>=`; `==` supplies `!=`).
+4. **Constraints and diagnostics** (`quantity.hpp`, stage 5): add the same-dimension `static_assert`s to `+`, `-`, `+=`, `-=`, `==`, `<=>`, so the remaining failing compile-fail cases are rejected with an understandable message. Suggested wording is in the TODOs; `cases.json` is the exact spec.
+5. **Formatter** (`io.hpp`, stage 6): implement `to_string` using `detail::unit_expression`; the canonical format is specified in `io.hpp`.
+6. **Parser** (`src/parse.cpp`, stages 7 and 8): implement `detail::parse_text` against the grammar and error contract in `parse.hpp` — numbers, unit factors, `*` / `/` / implicit multiplication, signed integer exponents, scale factors, and every `ParseErrorKind` with its position and required wording.
+7. **Consumer example** (`examples/hubble.cpp`, stage 9): compute `t_H = 1 / H0` as a quantity, print `H0` and `t_H` in SI base units and `t_H` in Gyr. The formula line for `H0` and the expected output are already there.
 8. **Design record** (`docs/decisions.md`): fill in the choices you make (representation, canonical units, constraints vs concepts, error policy, grammar decisions, formatting, tests changed, diagnostics wording).
 9. **R8 additions**: add tests for anything you add (units, diagnostics), add at least one compile-fail case of your own, and make the commented `constexpr` self-check in `tests/test_quantity.cpp` compile. See the assignment's definition of done for coverage (`90%+` of code you write).
 
@@ -97,6 +109,7 @@ cmake --preset tsan    && cmake --build --preset tsan    && ctest --preset tsan 
 Useful slices:
 
 ```sh
+ctest --preset debug -L stage1 --output-on-failure                  # one stage of docs/STAGES.md (stage0 ... stage9)
 ctest --preset debug -E '^(compile_fail\.|consumer_example_builds$)' --output-on-failure   # the 26 Catch2 cases
 ctest --preset debug -R '^compile_fail\.' --output-on-failure        # the 5 compile-fail cases
 ctest --preset debug -R '^consumer_example_builds$' --output-on-failure
@@ -141,7 +154,7 @@ The consumer test does the same install/configure/build in a scratch directory u
 - **`from` / `in`:** multiply before dividing (`value * num / den` for `from`, `value * den / num` for `in`) so common conversions such as 100 cm → 1 m are exact. Use `Unit::ratio::num` / `den` (they are `std::intmax_t`) cast to `Rep`.
 - **Constraints:** the suggested `static_assert` messages in `quantity.hpp` satisfy `cases.json`. For `<=>`, remember it supplies `<`, `<=`, `>`, `>=`, while `==` supplies `!=`; both need the same-dimension check.
 - **`pow`:** handle negative and zero exponents; the dimension comes from `dimension_power<D, N>` and the value is repeated multiplication/division. You may also implement exponentiation by squaring.
-- **Parser:** scan and validate the number first (`std::from_chars` on a `double` is a good fit; watch the leading `+` and non-finite/overflow), then loop over factors tracking `std::array<int, 7>` exponents and a `double` scale. Match unit symbols as the longest letter run, look them up in `kUnitCatalog`, and throw `ParseError` with the documented kind, position and wording. `/` binds the next factor only. `parse_quantity<Dim>` already does the dimension check — do not duplicate it in `parse_text`.
+- **Parser:** scan and validate the number first (`std::from_chars` on a `double` is a good fit; note that it rejects a leading `+`, for `double` and `int` alike, while the grammar allows one on the number and on an exponent; also watch non-finite/overflow), then loop over factors tracking `std::array<int, 7>` exponents and a `double` scale. Match unit symbols as the longest letter run, look them up in `kUnitCatalog`, and throw `ParseError` with the documented kind, position and wording. `/` binds the next factor only. `parse_quantity<Dim>` already does the dimension check — do not duplicate it in `parse_text`.
 - **`to_string`:** `std::ostringstream` with default formatting, then `detail::unit_expression(dimension_exponents<Dim>())` if non-empty. The helper is provided and shared with the parser diagnostics.
 - **Diagnostics:** read `tests/compile_fail/cases.json` before writing the messages; the runner checks failure *and* wording. The named exponent tags (`LengthExp<1>`, `TimeExp<1>`) are what put dimension names into the trace.
 - **Consumer:** `H0` is already built from units; `1.0 / h0` inverts the dimension to `Time`; `t_hubble.in<Year>() / 1.0e9` gives Gyr. Expected output is in the comment at the top of `hubble.cpp`.

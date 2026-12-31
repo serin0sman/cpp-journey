@@ -9,7 +9,7 @@ a consumer that knows nothing about this source tree must be able to link
 
 The example is built, not run: its runtime behaviour is part of the assignment
 (the starter prints a TODO line until you finish it). Run it yourself with
-`./build/consumer/build/hubble` after CTest has run, or follow the README.
+`./build/debug/consumer/build/hubble` after CTest has run, or follow the README.
 
 Only the Python standard library is used. Invoked by CTest as
 `consumer_example_builds`.
@@ -55,7 +55,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 def sanitizer_flags(sanitizer: str) -> list[str]:
     if sanitizer == "address":
-        return ["-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-g"]
+        return ["-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                "-fno-omit-frame-pointer", "-g"]
     if sanitizer == "thread":
         return ["-fsanitize=thread", "-fno-omit-frame-pointer", "-g"]
     return []

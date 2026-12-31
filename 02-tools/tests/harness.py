@@ -204,7 +204,9 @@ class Ctx:
     # -- execution -----------------------------------------------------------
     def run(self, args, *, cwd=None, env=None, timeout: float = 30.0) -> Result:
         argv = [str(self.benchlab)] + [str(arg) for arg in args]
-        child_env = os.environ.copy()
+        # benchlab passes its environment on to the Python workloads, so settings such as
+        # PYTHONIOENCODING in the caller's shell would change what they print.
+        child_env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
         if env:
             child_env.update({str(k): str(v) for k, v in env.items()})
         workdir = str(cwd if cwd is not None else self.module_root)
@@ -343,8 +345,8 @@ def _expected_verdict(relative_effect: float, p_value: float, alpha: float, min_
                       n_base: int, n_cand: int) -> str:
     """Recompute the decision from reported quantities using docs/SPEC.md section 7.3."""
     statistically_significant = (p_value < alpha) and n_base >= 2 and n_cand >= 2
-    practically_slower = relative_effect >= min_effect
-    practically_faster = relative_effect <= -min_effect
+    practically_slower = relative_effect > 0 and relative_effect >= min_effect
+    practically_faster = relative_effect < 0 and relative_effect <= -min_effect
     if practically_slower and statistically_significant:
         return "regression"
     if practically_faster and statistically_significant:

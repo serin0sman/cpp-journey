@@ -78,5 +78,5 @@ The acceptance tests do not measure wall-clock thresholds for decisions. They us
 Baseline fixtures and candidate bands are either separated by ~20x (clear regression or
 improvement) or overlap within 0.5 % (clear no-change), so the verdict does not depend on the
 machine or load. The only clock checks are: wall-time samples are positive, and a 250 ms
-timeout against a child that would sleep 10 s finishes within a generous 6 s bound (a test of
-timeout enforcement, not benchmark accuracy). See `docs/SPEC.md` §12.
+timeout is enforced long before the sleeping child would finish by itself (a test of timeout
+enforcement, not benchmark accuracy). See `docs/SPEC.md` §12.

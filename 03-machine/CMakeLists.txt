@@ -55,8 +55,9 @@ target_compile_definitions(minigemm_scaffold PUBLIC
 # Your implementation target. adapter/student_adapter.cpp is your entry point;
 # every src/**/*.cpp is compiled into this target automatically, and
 # include/ is on the include path (so "minigemm/your_header.hpp" resolves).
-# Add ISA flags here (e.g. -march=native or -mavx512f) or use per-function
-# target attributes; keep a scalar path that builds without AVX-512.
+# Do not put ISA flags (-mavx512f, -march=native) on this target: they would reach
+# your scalar fallback too. Use per-file flags (set_source_files_properties) or
+# per-function target attributes; see docs/SCAFFOLD.md section 2.
 # ---------------------------------------------------------------------------
 file(GLOB_RECURSE MINIGEMM_STUDENT_SOURCES CONFIGURE_DEPENDS
   "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"

@@ -10,7 +10,8 @@ Put public headers in `include/minigemm/`, and wire each measured stage into the
 in `adapter/student_adapter.cpp` (labels `naive`, `blocked`, `simd` are required by the
 benchmark acceptance).
 
-The scaffold does not force an ISA on this target. Add the flags or function attributes your
-SIMD path needs in `CMakeLists.txt` (e.g. `target_compile_options(minigemm_student PRIVATE
--mavx512f -mfma)` or `-march=native`), or use `__attribute__((target("avx512f")))`, and keep a
-scalar fallback that builds and passes without AVX-512. See `docs/SCAFFOLD.md`.
+The scaffold forces no ISA. Turn SIMD on **per function**
+(`__attribute__((target("avx512f")))`) or **per file** (`set_source_files_properties` in
+`CMakeLists.txt`), never with flags on the whole `minigemm_student` target: those reach your
+scalar fallback too, which can then crash (`SIGILL`) on an older CPU. See
+`docs/SCAFFOLD.md` §2.

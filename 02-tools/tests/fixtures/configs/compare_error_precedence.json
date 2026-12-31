@@ -17,7 +17,7 @@
       "warmup": 0,
       "repetitions": 2,
       "metric": {"source": "wall_time"},
-      "command": ["python3", "sleeper.py", "10"],
+      "command": ["python3", "sleeper.py", "60"],
       "cwd": "../workloads",
       "timeout_ms": 250
     }

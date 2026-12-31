@@ -4,6 +4,17 @@ One monorepo for the C++ skill-tree journey: six modules in cumulative order, ea
 
 The roadmap itself (skill tree, statuses, quests) is kept separately in a private planning repo — this repo is the code.
 
+## How each module works
+
+For someone who can already program and knows basic data structures, but is new to C++. Every module has two steps:
+
+1. **Learn:** work through its `lessons/` in order. Short reading, then exercises checked by tests.
+2. **Build:** write its capstone, in the order given by `docs/STAGES.md`.
+
+Module N builds on everything in modules 01 to N-1.
+
+Before the first lesson, read [how to learn with this course](docs/HOW-TO-LEARN.md).
+
 ## Modules & cumulative order
 
 **01 CORE → 02 TOOLS → 03 MACHINE → 04 CONCURRENCY → 05 DOMAIN → 06 SIDE** (optional).
@@ -27,7 +38,7 @@ Scaffold levels fade along that order — each module gives you less and expects
 | 05 | [`05-domain/`](05-domain/README.md) | `nbody` | validated N-body integrator | free (5) | not started |
 | 06 | [`06-side/`](06-side/README.md) | `minihttpd` (optional) | sockets + parser + pool | free (5) | not started |
 
-Start at **`01-core`**.
+Start at **[`01-core/lessons/`](01-core/lessons/README.md)**.
 
 ## Assignments
 
@@ -47,16 +58,19 @@ The `.tex` sources and the shared style (`docs/tex/assignment-style.tex`) sit ne
 ```
 <module>/
 ├── README.md           # driving question, scope, definition of done
+├── lessons/            # step 1: lessons and exercises
 ├── include/<project>/  # public headers
 ├── src/                # implementation (.cpp) where needed
 ├── tests/              # acceptance tests (the autograder)
 ├── benchmarks/         # performance work
-└── docs/               # assignment.pdf (task sheet), decisions and notes
+└── docs/               # assignment.pdf (task sheet), STAGES.md, decisions and notes
 ```
 
 Each module is a self-contained CMake project: build and test from inside the module folder. Scaffolding fades along the order: `01-core` is guided, then `02-tools` is spec'd, `03-machine` is oracle-based, `04-concurrency` gives the contract and tests only, and `05-domain` / `06-side` are free design.
 
-## Build and test the active module
+## Build and test a capstone
+
+Lesson commands are in each `lessons/README.md`. For the capstone:
 
 ```sh
 cd 01-core
@@ -69,4 +83,4 @@ In VS Code, open the module folder (`01-core/`) so CMake Tools and clangd see it
 
 ## Current focus
 
-**CORE — Level 1:** implement the `quantity` compile-time units library in `01-core/` until the unit and compile-fail acceptance suites pass.
+**CORE:** the [01-core lessons](01-core/lessons/README.md), then the `quantity` capstone until the unit and compile-fail acceptance suites pass.

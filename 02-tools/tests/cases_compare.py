@@ -352,11 +352,12 @@ def compare_failure_precedence(ctx):
         ["compare", "--config", str(ctx.config("compare_error_precedence.json")),
          "--baseline", str(ctx.baseline(BASE_MIXED))],
         report_name="compare_error_precedence.json", md_name="compare_error_precedence.md",
-        expected_exit=3, timeout=20.0, what="compare with a failed case",
+        expected_exit=3, timeout=45.0, what="compare with a failed case",
     )
-    check(result.elapsed < 6.0,
+    # The bound also covers the eight runs of the first case, which can be slow on a busy machine.
+    check(result.elapsed < 30.0,
           f"timeout not enforced promptly: benchlab took {result.elapsed:.2f}s for a 250 ms timeout "
-          f"against a child that would sleep 10 s")
+          f"against a child that would sleep 60 s")
     validate_report(report, "compare")
     check_contains(result.stderr, "slow", "stderr should name the failed case")
     check_contains(result.stderr, "timeout", "stderr should carry the error code")

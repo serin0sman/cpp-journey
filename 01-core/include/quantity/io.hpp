@@ -26,14 +26,14 @@
 // The result is deliberately left-associative and re-parseable by
 // `parse_quantity`: `kg/m/s^2` means `(kg/m)/s^2`. Examples:
 //
-//   to_string(3.0_m)                       -> "3 m"
-//   to_string(9.81_m / 1.0_s)              -> "9.81 m/s"
-//   to_string(2.0_m * 3.0_m)               -> "6 m^2"
-//   to_string(1.0_kg * 1.0_m / 1.0_s^2)    -> "1 kg*m/s^2"   (Force)
-//   to_string(1.0_kg / (1.0_m * 1.0_s^2))  -> "1 kg/m/s^2"   (Pressure)
-//   to_string(1.0 / 2.0_s)                 -> "0.5 s^-1"     (Frequency)
-//   to_string(Quantity<Dimensionless>{4.0})-> "4"
-//   to_string(1.0_km)                      -> "1000 m"       (canonical SI)
+//   to_string(3.0_m)                            -> "3 m"
+//   to_string(9.81_m / 1.0_s)                   -> "9.81 m/s"
+//   to_string(2.0_m * 3.0_m)                    -> "6 m^2"
+//   to_string(1.0_kg * 1.0_m / (1.0_s * 1.0_s)) -> "1 kg*m/s^2"   (Force)
+//   to_string(1.0_kg / (1.0_m * 1.0_s * 1.0_s)) -> "1 kg/m/s^2"   (Pressure)
+//   to_string(1.0 / 2.0_s)                      -> "0.5 s^-1"     (Frequency)
+//   to_string(Quantity<Dimensionless>{4.0})     -> "4"
+//   to_string(1.0_km)                           -> "1000 m"       (canonical SI)
 //
 // Number formatting: the value is formatted with a default-configured
 // `std::ostringstream` (`os << q.value()`), so `3.0` prints as "3", `9.81` as

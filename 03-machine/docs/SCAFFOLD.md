@@ -110,17 +110,32 @@ Name your functions, headers and types however you like. Start with only the `na
 add `blocked` and `simd` as you build them: the correctness checker accepts any set of
 variants; the benchmark acceptance requires all three labels.
 
-**ISA flags.** The scaffold does not force an ISA on your target. Add what your SIMD path needs
-either as target compile options or as function attributes, e.g. in `CMakeLists.txt`:
+**ISA flags: per function or per file, never the whole target.** The scaffold forces no ISA.
+The adapter and every `src/**/*.cpp` are in one target, `minigemm_student`, so a flag on that
+target reaches your scalar fallback too. The compiler may then auto-vectorise it, and it encodes
+even plain `float` arithmetic with AVX instructions, so the "safe" path dies with `SIGILL` on an
+older CPU while passing on yours. Use either of these:
+
+- a target attribute on just the SIMD functions: `__attribute__((target("avx512f")))`;
+- flags on just the SIMD files, in `CMakeLists.txt`:
 
 ```cmake
-target_compile_options(minigemm_student PRIVATE -mavx512f -mavx512dq -mfma)
-# or: target_compile_options(minigemm_student PRIVATE -march=native)
+set_source_files_properties(src/my_kernel_avx512.cpp
+  PROPERTIES COMPILE_OPTIONS "-mavx512f;-mfma")
 ```
 
-or with `__attribute__((target("avx512f")))` on the SIMD functions. Keep the scalar fallback
-building and passing without AVX-512 — Requirement R2. The oracle, checker and harness are
-baseline x86-64 and never execute AVX-512 themselves.
+With per-file flags, keep `inline` functions and templates that baseline code also uses out of
+the flagged files: the linker keeps one copy of each, and it may be the AVX one. The code that
+tests the CPU and picks a kernel must be built without ISA flags.
+
+Requirement R2 asks for a scalar path that works without AVX-512. Check what is really in an
+object file (a scalar file should print `0`):
+
+```sh
+objdump -d build/release/CMakeFiles/minigemm_student.dir/src/NAME.cpp.o | grep -cE 'ymm|zmm'
+```
+
+The oracle, checker and harness are baseline x86-64 and never execute AVX-512 themselves.
 
 ---
 
@@ -130,7 +145,8 @@ baseline x86-64 and never execute AVX-512 themselves.
 
 For every variant exposed by the chosen adapter and every selected precision, in order:
 
-1. Allocate 64-byte aligned `A`, `B`, `C`, `reference` buffers; fill `A` and `B` with a
+1. Allocate 64-byte aligned `A`, `B`, `C`, `reference` buffers, with a 64-byte guard zone on
+   each side of `A`, `B` and `C`; fill `A` and `B` with a
    deterministic `splitmix64` sequence in `[-1, 1)` using fixed seeds (shared with the
    benchmark gate, so both feed the same inputs).
 2. Compute the reference `C_ref = A * B` with `oracle/gemm_oracle.hpp` **before** calling the
@@ -139,6 +155,9 @@ For every variant exposed by the chosen adapter and every selected precision, in
 4. Compare element-wise against `C_ref`:
    `|got - ref| <= atol + rtol * |ref|`. NaN in either operand fails. `k == 0` must zero-fill
    `C`; zero dimensions must not be touched.
+   The guard zones are then checked, also for empty operands. A write outside `A`, `B` or `C`
+   fails the case. A read outside `A` or `B` gets NaN, so it fails the case if it reaches `C`.
+   ASan builds abort at the first such read or write, naming your source line.
 5. A mismatch records a failed case and continues with the next case. `not_implemented` records
    a pending case and stops that variant/precision. Any other exception is a failure.
 
@@ -185,11 +204,12 @@ error/tolerance ratio.
   per-repetition GFLOP/s, plus min, max, p25, p75, mean and sample standard deviation.
 - `spread = (max - min) / median` (relative spread, shown as a percentage).
   `% peak = 100 * median GFLOP/s / single_core_peak_gflops[precision]`.
-- **Pinning.** By default `benchmark.pin_core` (currently CPU 8 on the reference machine) is
-  requested with `sched_setaffinity`; the header prints whether pinning succeeded and which
-  CPU the process is running on. If the requested CPU is unavailable, the harness warns and
-  continues unpinned. Override with `--core N`; disable with `--core -1`. `taskset -c N` around
-  the binary also works.
+- **Pinning.** The bench pins **itself** (`sched_setaffinity`) to `--core N` if given, else to
+  `benchmark.pin_core` (CPU 8 in `thresholds.json`). It does this after starting, so it
+  **overrides `taskset`**: `taskset -c 2 minigemm_bench` still runs on CPU 8. To choose a CPU,
+  use `--core 2`. To leave placement to `taskset`, add `--core -1`. The `pin:` line of the output
+  says where it really ran. If the CPU cannot be used (for example it is outside your cgroup's
+  cpuset) the bench warns and continues unpinned.
 - **Release vs Debug.** Warmup, median/spread and the threshold verdict are only meaningful in
   a Release build. Debug/ASan runs are for correctness; the harness prints a note, and the
   performance floors will normally fail in Debug. Use `--preset release` for acceptance.
@@ -339,7 +359,9 @@ ctest --preset debug --output-on-failure               # 3 pass + student_correc
 ```
 
 The `ctest` labels are `scaffold` (scaffold health, always green) and `acceptance` (your
-adapter; fails/pends until you implement it). Presets: `debug`, `release`, `asan` (ASan+UBSan),
+adapter; fails/pends until you implement it). `acceptance` checks **correctness only**: the speed
+floors, speedup, spread and the three required labels are checked only by `minigemm_bench` (§4),
+so a green `ctest` does not mean the benchmark passes. Presets: `debug`, `release`, `asan` (ASan+UBSan),
 `tsan` (TSan; only relevant if you take the threading extension). Build and test commands are
 the same for every preset; use `--preset release` for benchmarks.
 
@@ -381,19 +403,28 @@ profiling mode to measure a stage on its own:
 
 ### 6.4 `perf` counters
 
-The harness reports wall-clock time only. For pipeline/cache counters, wrap a single-variant,
-single-size report-only run; `--no-gate` avoids polluting the counters with the oracle and
-gate work:
+The harness reports wall-clock time only. `perf stat` counts the **whole process**, not your
+kernel: start-up, reading the config, allocating and filling `A` and `B`, every warmup and timed
+call, and summing `C` for the checksum. `--no-gate` keeps the oracle multiply out of it.
 
 ```sh
-perf stat -e cycles,instructions,cache-misses,branch-misses -- \
+perf stat -e cycles,instructions,L1-dcache-loads,L1-dcache-load-misses,cache-misses,branch-misses -- \
   ./build/release/minigemm_bench --candidate student --variant simd --no-gate \
   --sizes 512 --warmup 0 --reps 1
 ```
 
-Run the same command for `naive`, `blocked` and `simd` and keep the output in `benchmarks/`.
+Setup is not small. On the reference machine it was most of the cycles of a one-call run at 64³,
+and roughly 17 million cycles at 512³, which is more than one call of a fast kernel needs. To
+count the kernel alone, run twice with different `--reps` and divide the difference:
+
+```
+per call = (count with --reps 21  -  count with --reps 1) / 20
+```
+
+`cache-misses` does not count L1 misses; use the `L1-dcache-*` pair for those. Run the same
+commands for `naive`, `blocked` and `simd` and keep the output in `benchmarks/`.
 `perf_event_paranoid` may restrict some events on some systems; if a counter is unavailable,
-record which events you could collect and note the restriction. For a clean counter run you
+record which events you could collect and note the restriction. For a cleaner counter run you
 may prefer a small standalone driver that calls your kernel in a loop; if you do, keep the
 harness numbers as the reproducible acceptance numbers and say how the driver differs.
 
@@ -459,6 +490,9 @@ performance regime. The roofline, assembly, comparison and README are reviewed m
   required stage is not implemented. Check the `required:` line and the gate output.
 - **`FAIL` floor only in Debug** — expected: optimization is off and acceptance numbers are
   only meaningful in Release. Rebuild with `--preset release` and check the `build:` header.
+- **`Illegal instruction` on another machine** — ISA flags reached baseline code; see §2.
+- **`wrote outside C` / `wrote outside A or B`** — a kernel or packing loop ran past an operand,
+  often in a tail. Run the `asan` preset to get the source line.
 - **`could not pin to cpu 8`** — the requested logical CPU is not available (different
   machine/affinity). Pick a valid CPU with `--core N`, or use `--core -1` / set `pin_core` to
   `null`; state the core and conditions in your README.

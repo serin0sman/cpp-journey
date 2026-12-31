@@ -8,6 +8,11 @@
 
 > **Driving question:** Does my N-body code agree with physics I can check independently — Kepler orbit, conservation laws, and the predicted convergence order — before I make it fast?
 
+## Step 1: lessons, Step 2: capstone
+
+1. Work through [`lessons/`](lessons/) 01-04 (floating point, ODE integrators, data and reproducibility, OpenMP).
+2. Then build `nbody` in the order of [`docs/STAGES.md`](docs/STAGES.md).
+
 ## Scope
 
 - Particle state; direct O(N²) forces (optional Barnes–Hut); leapfrog/velocity-Verlet

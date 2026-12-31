@@ -3,29 +3,29 @@
     {
       "name": "add_length_and_time",
       "source": "add_length_and_time.cpp",
-      "description": "Adding a Length to a Time must be rejected, and the diagnostic must name both dimensions.",
-      "expect_all": ["Length", "Time"],
+      "description": "Adding a Length to a Time must be rejected, and the diagnostic must show both operand dimensions.",
+      "expect_all": ["LengthExp<1>", "TimeExp<1>"],
       "expect_any": ["different dimensions", "cannot add", "cannot combine", "incompatible dimensions"]
     },
     {
       "name": "compare_length_and_time",
       "source": "compare_length_and_time.cpp",
-      "description": "Comparing a Length with a Time must be rejected, and the diagnostic must name both dimensions.",
-      "expect_all": ["Length", "Time"],
+      "description": "Comparing a Length with a Time must be rejected, and the diagnostic must show both operand dimensions.",
+      "expect_all": ["LengthExp<1>", "TimeExp<1>"],
       "expect_any": ["different dimensions", "cannot compare", "incompatible dimensions"]
     },
     {
       "name": "conversion_to_wrong_unit",
       "source": "conversion_to_wrong_unit.cpp",
       "description": "in<Second>() on a Length must be rejected, naming the unit and the dimension mismatch.",
-      "expect_all": ["Second", "Length"],
+      "expect_all": ["Second", "LengthExp<1>"],
       "expect_any": ["does not match", "incompatible", "wrong dimension", "different dimension"]
     },
     {
       "name": "implicit_dimension_conversion",
       "source": "implicit_dimension_conversion.cpp",
       "description": "A Time must not convert implicitly to a Length.",
-      "expect_all": ["Length", "Time"],
+      "expect_all": ["LengthExp<1>", "TimeExp<1>"],
       "expect_any": ["conversion", "convert"]
     },
     {

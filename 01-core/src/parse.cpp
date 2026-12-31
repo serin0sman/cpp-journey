@@ -18,6 +18,8 @@ namespace quantity::detail {
 // Suggested shape (yours to change):
 //   1. skip whitespace; scan a number (std::from_chars on a double is a good
 //      fit; check it consumed a valid, finite token);
+//      careful: std::from_chars rejects a leading '+', for double and int
+//      alike, and this grammar allows one on the number and on an exponent;
 //   2. if at end, return a dimensionless value;
 //   3. loop over factors, tracking the accumulated base-dimension exponents
 //      (std::array<int, 7>) and the accumulated SI scale;

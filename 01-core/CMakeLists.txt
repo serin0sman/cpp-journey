@@ -21,7 +21,8 @@ set(QUANTITY_SANITIZER_LINK_FLAGS "")
 set(QUANTITY_SANITIZER "none" CACHE STRING "Sanitizer: none, address, or thread")
 set_property(CACHE QUANTITY_SANITIZER PROPERTY STRINGS none address thread)
 if(QUANTITY_SANITIZER STREQUAL "address")
-  set(QUANTITY_SANITIZER_COMPILE_FLAGS -fsanitize=address,undefined -fno-omit-frame-pointer -g)
+  set(QUANTITY_SANITIZER_COMPILE_FLAGS
+    -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
   set(QUANTITY_SANITIZER_LINK_FLAGS -fsanitize=address,undefined)
 elseif(QUANTITY_SANITIZER STREQUAL "thread")
   set(QUANTITY_SANITIZER_COMPILE_FLAGS -fsanitize=thread -fno-omit-frame-pointer -g)
@@ -188,4 +189,7 @@ if(QUANTITY_BUILD_TESTS)
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
   )
   set_tests_properties(consumer_example_builds PROPERTIES TIMEOUT 240)
+
+  # Per-stage labels for docs/STAGES.md (ctest -L stage1). Keep this last.
+  include(cmake/stage_labels.cmake)
 endif()

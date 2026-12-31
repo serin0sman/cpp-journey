@@ -215,7 +215,7 @@ tests will re-teach what matters as you go.
 \item Condition variables: always wait in a predicate loop; \texttt{close()} must notify all waiters on both predicates.
 \item Shutdown: decide what stops new work, what drains the queue, and in what order members are destroyed. Write the order down before coding.
 \item A task must be able to hold a move-only callable. Decide the representation before writing \texttt{submit}.
-\item In tests, \texttt{std::async} with \texttt{wait\_for} is how you prove that a call blocks without hanging the test.
+\item In tests, a timed wait shows that a call blocks. Note that the future from \texttt{std::async} waits for its task when destroyed, so a stuck call still hangs the test: the tests in this module guard against that.
 \item Benchmarks: warm up, repeat, report median and spread, pin the thread; check whether frequency changes explain a delta.
 \item When TSan fires, read both conflict stacks and the line in the header which the two threads share; the fix is a predicate or a lock scope, not a sleep.
 \end{itemize}

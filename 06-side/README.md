@@ -8,6 +8,11 @@
 
 > **Driving question:** Can a small HTTP server built from my own parser, pool, and allocator survive malformed requests, concurrent clients, and fuzzing while staying fast?
 
+## Step 1: lessons, Step 2: capstone
+
+1. Work through [`lessons/`](lessons/) 01-03 (sockets, incremental parsing, serving safely).
+2. Then build `minihttpd` in the order of [`docs/STAGES.md`](docs/STAGES.md).
+
 ## Scope
 
 - TCP accept; HTTP/1.1 request parsing (method, target, headers, body); responses; keep-alive

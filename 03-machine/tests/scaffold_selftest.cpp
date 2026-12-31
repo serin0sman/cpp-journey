@@ -62,6 +62,33 @@ void stub_double(int, int, int, const double*, const double*, double*) {
   throw minigemm_adapter::not_implemented("selftest stub");
 }
 
+// Right values, broken memory contract: each of these passes a value-only
+// comparison. c[m*n] is one past the end, and is c[0] when C is empty.
+template <typename T>
+void writes_past_c(int m, int n, int k, const T* a, const T* b, T* c) {
+  minigemm::oracle::gemm(m, n, k, a, b, c);
+  c[element_count(m, n)] = T{0};
+}
+
+template <typename T>
+void writes_before_c(int m, int n, int k, const T* a, const T* b, T* c) {
+  minigemm::oracle::gemm(m, n, k, a, b, c);
+  *(c - 1) = T{0};
+}
+
+template <typename T>
+void reads_empty_inputs(int m, int n, int k, const T* a, const T* b, T* c) {
+  minigemm::oracle::gemm(m, n, k, a, b, c);
+  if (k != 0) return;
+  for (std::size_t index = 0; index < element_count(m, n); ++index) c[index] += a[0] * b[0];
+}
+
+#if defined(__SANITIZE_ADDRESS__)
+constexpr bool kAddressSanitizer = true;
+#else
+constexpr bool kAddressSanitizer = false;
+#endif
+
 bool nearly(double left, double right, double epsilon = 1e-12) { return std::abs(left - right) <= epsilon; }
 
 void test_json() {
@@ -215,6 +242,28 @@ void test_checker() {
   check(std::string(outcome_name(pending.outcome)) == "pending", "outcome_name maps pending");
 }
 
+void test_memory_contract() {
+  section("memory contract");
+  if (kAddressSanitizer) {
+    std::cout << "  skipped: under ASan these variants abort at the bad access, as intended\n";
+    return;
+  }
+  const Shape shapes[] = {{0, 0, 0}, {0, 5, 3}, {5, 0, 3}, {5, 3, 0}, {7, 5, 3}};
+  const Tolerance tolerance{1e-3, 1e-4};
+  const minigemm_adapter::Variant past{"past", &writes_past_c<float>, &writes_past_c<double>};
+  const minigemm_adapter::Variant before{"before", &writes_before_c<float>, &writes_before_c<double>};
+  const minigemm_adapter::Variant reader{"reader", &reads_empty_inputs<float>, &reads_empty_inputs<double>};
+  for (const bool is_float : {true, false}) {
+    const VariantCheck after_end = check_variant(past, is_float, shapes, tolerance);
+    check(after_end.failed == 5, "a write at c[m*n] fails every case, empty ones included");
+    check(summarize_check(after_end, 1).find("outside C") != std::string::npos, "the stray write is named");
+    const VariantCheck under = check_variant(before, is_float, shapes, tolerance);
+    check(under.failed == 5, "a write before c[0] fails every case");
+    const VariantCheck read = check_variant(reader, is_float, shapes, tolerance);
+    check(read.passed == 4 && read.failed == 1, "using a[0] when k == 0 fails");
+  }
+}
+
 void test_stats() {
   section("benchmark statistics");
   const Stats stats = compute_stats({1.0, 2.0, 3.0, 4.0});
@@ -326,6 +375,7 @@ int main() {
   test_oracle();
   test_compare();
   test_checker();
+  test_memory_contract();
   test_stats();
   test_config();
   if (failures == 0) {

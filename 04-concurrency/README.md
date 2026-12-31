@@ -8,6 +8,11 @@
 
 > **Driving question:** Can I run many independent jobs in one process across all cores with deterministic results and clean shutdown — correct under TSan and stress, and scaling near-linearly?
 
+## Step 1: lessons, Step 2: capstone
+
+1. **Learn:** the five lessons in [`lessons/`](lessons/), in order (threads, locks, futures, atomics, cancellation).
+2. **Build:** the capstone, stage by stage, following [`docs/STAGES.md`](docs/STAGES.md). It explains how to get one stage green at a time.
+
 This repo is Level 4 of the five-level scaffold ladder. This is a contract-level assignment: you get the **public API declarations and behavior contracts**, the **acceptance tests** (your autograder), build presets and design-decision prompts. You get **no implementation**: the headers contain no stub bodies and no private state. You design the private representation and write every declared operation. The later phases (benchmarks, ring buffer, `parfarm`) are unscaffolded too.
 
 The ladder fades along the cumulative module order: level 1 guided → `01-core`, level 2 spec'd → `02-tools`, level 3 oracle → `03-machine`, **level 4 contract → this module**, level 5 free → `05-domain`, `06-side`.
@@ -52,7 +57,7 @@ cmake --preset tsan   && cmake --build --preset tsan   && ctest --preset tsan   
 cmake --preset release && cmake --build --preset release && ctest --preset release --output-on-failure
 ```
 
-Each Catch2 test case is a separate CTest test with a 120 s timeout. A deadlock is a bug: CTest will kill the test and report the timeout.
+Each Catch2 test case is a separate CTest test. A deadlock is a bug: a test that hangs ends itself after 15 s (30 s for the stress test) with a `HANG:` message saying where to look. That guard (in `tests/test_support.hpp`) is off under gdb, so you can inspect the stuck threads; CTest's 120 s timeout stays as a backstop.
 
 ## Rules of the assignment
 

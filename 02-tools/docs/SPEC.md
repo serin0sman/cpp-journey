@@ -70,7 +70,8 @@ Global:
   benchlab --version
 ```
 
-`benchlab` with no arguments is a usage error (exit 2), not help.
+`benchlab` with no arguments is a usage error (exit 2), not help. Its diagnostic must contain the
+word `usage` (a usage line naming `benchlab`).
 
 ### 2.2 Options
 
@@ -93,7 +94,8 @@ Rules:
 - Unknown commands, unknown options, missing required options, a missing option value, an
   option that is not valid for the command, a positional argument, a duplicate option, and an
   option value that fails the type/range above are **usage errors**: exit 2, stdout empty, a
-  diagnostic on stderr that names the offending command/option/value (see §3).
+  diagnostic on stderr that names the offending command, option or argument (see §3). For a bad
+  option value the message must name the option (for example `--alpha`), not only the value.
 - Precedence for the decision parameters: **CLI option > config `decision` > default**.
   `--seed` overrides config `seed`; the effective seed appears in `metadata.seed`.
 - A command may write one or both reports. Reports are written to files only; stdout carries a
@@ -151,7 +153,8 @@ when any case failed (§6.3).
   `invalid JSON: <details>`. A semantic error (unknown/missing field, wrong type, bad value,
   duplicate case name, bad `cwd`, unknown in-process callable, invalid baseline, ...) must
   name the offending field (for nested objects, the innermost key), case name or value, and
-  point at the offending value or, for a missing field, at the containing object.
+  point at the offending value (for an unknown field, at its key) or, for a missing field, at the
+  containing object. Columns count bytes.
   - Example: `benchlab: error: tests/fixtures/bad_configs/unknown_case_field.json:12:7: unknown field "turbo"`.
   - Example: `benchlab: error: tests/fixtures/baselines/bad/wrong_kind.json:3:11: "kind" must be "baseline"`.
 - A file that cannot be opened/read: `benchlab: error: cannot read <path>: <reason>` (exit 2).
@@ -251,9 +254,11 @@ Unknown fields at any level are errors.
 | `callable` | string | yes | Non-empty; name of a callable registered in the `benchlab` binary (§5.6). |
 
 `"inprocess"` cases must not contain `command`, `cwd`, `env` or `timeout_ms`, and their
-`metric.source` must be `"wall_time"` (an `"stdout"` metric is a config error). An unknown
-callable is a config error (exit 2) reported at the `callable` value, and the message must
-name the unknown callable.
+`metric.source` must be `"wall_time"` (an `"stdout"` metric is a config error, and the message
+must mention the offending value `stdout`). An unknown callable is a config error (exit 2)
+reported at the `callable` value, and the message must name the unknown callable. Callable names
+are looked up only after the whole file has passed every other check, so a config with both a
+schema error and an unregistered name reports the schema error.
 
 ### 4.5 Config `cwd` and command resolution
 
@@ -435,7 +440,7 @@ Each baseline case object:
 
 The raw samples are the source of truth for comparisons; `summary` is informational. A
 baseline written by `record` must contain `schema_version`, `kind`, `cases`, `samples` for
-every case, and must be readable by `compare`.
+every case, and must be accepted by `compare`'s structural checks (see §6.3 on zero medians).
 
 ### 6.2 What `compare` requires when reading
 
@@ -465,6 +470,9 @@ on the required structure and lenient on optional descriptive fields:
 - If **any** case fails, `record` exits 3, does not create the baseline, and does not modify an
   existing baseline file. A requested report is still written, with the failure recorded.
 - `record` does not read or validate an existing baseline.
+- `record` stores what was measured, zeros included (§5.3 allows them). A case whose median is
+  zero gives a well-formed baseline that `compare` rejects with exit 2 (§6.2: a relative effect
+  against zero is undefined). The `record` summary on stdout should point this out.
 
 ---
 
@@ -520,16 +528,18 @@ For a successful case with baseline samples `b` (count `n_b`) and candidate samp
   treat the case as not statistically significant.
 - **Statistical evidence:** `p_value < alpha` (strict). With insufficient samples, false.
 - **Practical evidence:** `relative_effect >= min_effect` for the regression direction, or
-  `relative_effect <= -min_effect` for the improvement direction.
+  `relative_effect <= -min_effect` for the improvement direction. The effect must also be
+  non-zero with the matching sign: equal medians are never practical evidence, even with
+  `min_effect = 0`.
 
 ### 7.3 Per-case decision
 
 | Condition | `decision.verdict` |
 |---|---|
-| `relative_effect >= min_effect` **and** statistical evidence | `regression` |
-| `relative_effect <= -min_effect` **and** statistical evidence | `improvement` |
-| `|relative_effect| < min_effect` (practical threshold not met, whatever the p-value) | `no_change` |
-| `|relative_effect| >= min_effect` but **no** statistical evidence (including `n < 2` on either side, or `p_value >= alpha`) | `noise` |
+| `relative_effect > 0`, `>= min_effect` **and** statistical evidence | `regression` |
+| `relative_effect < 0`, `<= -min_effect` **and** statistical evidence | `improvement` |
+| `relative_effect == 0` or `|relative_effect| < min_effect` (no practical evidence, whatever the p-value) | `no_change` |
+| practical evidence but **no** statistical evidence (including `n < 2` on either side, or `p_value >= alpha`) | `noise` |
 
 Only `regression` counts as a regression; `improvement`, `no_change` and `noise` are all
 non-regressions. A case is never classified by the p-value alone or by the effect size alone.
@@ -584,7 +594,7 @@ the human-readable one. Both must be consistent with each other and with the exi
 | `exit_code` | integer | The process exit code for this run (`0`, `1`, or `3`). |
 | `metadata` | object | §8.2. |
 | `baseline` | object or null | `null` for `run`/`record`. For `compare`: `{"path": <baseline path as given>, "recorded_at": <baseline recorded_at or null>}`. |
-| `decision` | object or null | `null` for `run`/`record`. For `compare`: §8.4. |
+| `decision` | object or null | `null` for `run`/`record`. For `compare`: §8.5. |
 | `summary` | object | Counts: `cases_total`, `cases_ok`, `cases_failed`, `regressions`, `improvements`, `no_change`, `noise` (integers). Decision counters are 0 for `run`/`record`; `cases_ok + cases_failed == cases_total`. |
 | `cases` | array | One object per config case, in config order (§8.3). |
 
@@ -661,7 +671,8 @@ locate sections by the exact `##` headings below.
    data row per case, in config order). Header cells must include, case-insensitively:
    `Case`, `Mode`, `N`, `Median`, `MAD`, `IQR`, `CI low`, `CI high`, `Status`; for `compare`
    also `Effect`, `p-value`, `Decision`. State the unit `ns` in the numeric headers (e.g.
-   `Median (ns)`).
+   `Median (ns)`). Each listed word must start its own header cell, and anything after it must be
+   separated by a space (`Median (ns)`, not `Median(ns)`).
    - Successful rows: name, mode, sample count, summary values, status `ok`; for compare also
      the effect (e.g. relative change or delta), p-value, and decision token.
    - Failed rows: name, mode, status containing `error` **and** the error code (e.g.
@@ -681,15 +692,15 @@ print `benchlab: error: cannot write <path>: <reason>` to stderr and exit 3.
 
 ## 9. Worked end-to-end flow (deterministic fixture scenario)
 
-1. `benchlab record --config configs/compare_no_change.json --baseline /tmp/base.json`
+1. `benchlab record --config tests/fixtures/configs/compare_no_change.json --baseline /tmp/base.json`
    runs `tests/fixtures/workloads/emit_band.py 1000000` for one warmup plus eight measured
    invocations; the eight samples are in `[1 000 000, 1 004 999]` ns and a baseline is written.
-2. `benchlab compare --config configs/compare_regression.json --baseline /tmp/base.json
+2. `benchlab compare --config tests/fixtures/configs/compare_regression.json --baseline /tmp/base.json
    --report-json /tmp/reg.json` runs `emit_band.py 20000000` (one warmup plus eight measured
    invocations); the candidate median is at least ~19× the baseline median, the samples are
    completely separated, the p-value is below 0.05, so the case is `regression`, the verdict
    is `regression`, and the exit code is 1.
-3. `benchlab compare --config configs/compare_no_change.json --baseline /tmp/base.json
+3. `benchlab compare --config tests/fixtures/configs/compare_no_change.json --baseline /tmp/base.json
    --report-json /tmp/same.json` runs the same 1 ms band again; both medians are within 0.5 %
    of each other, below the 5 % threshold, so the case is `no_change`, the verdict is
    `no_regression`, and the exit code is 0.
@@ -720,8 +731,10 @@ long as the required fields stay non-empty.
 
 ## 11. Constraints (from the assignment)
 
-- C++20; standard library only for the implementation (Catch2 is allowed for your own tests;
-  Google Benchmark only in the README comparison experiment). Linux.
+- C++20 and no third-party libraries in the implementation: the standard library, plus the
+  POSIX/Linux system interfaces for what it does not cover (processes, pipes, `poll`, signals).
+  Catch2 is allowed for your own tests; Google Benchmark only in the README comparison
+  experiment.
 - No hard-coded knowledge of particular test inputs: the tool must work for any config,
   baseline and workload that follows this specification. Do not special-case fixture names,
   paths, sample values or the acceptance suite.
@@ -756,16 +769,18 @@ see `tests/README.md`). It is a black-box contract suite:
   that restores it, an `n < 2` comparison that must not be called a regression, extra baseline
   cases ignored, missing/malformed/zero-median baselines rejected with exit 2, `record`
   success, `record` failure preserving an existing baseline, and a record→compare round trip.
-- **Baseline pinning:** exit-code precedence (case failure 3 beats regression 1; config error
-  2 happens before any run) and per-case/overall verdict consistency.
+- **Baseline pinning:** exit-code precedence (case failure 3 beats regression 1) and
+  per-case/overall verdict consistency. That exit 2 is decided before any case runs is required
+  (§2.4, §6.2), but the suite does not look for side effects of a run: test that yourself.
 
 **Why the tests are deterministic.** Decisions are exercised with the `stdout` metric on a
 bounded PID-jitter band (see `tests/fixtures/workloads/emit_band.py`), not with wall-clock
 thresholds: the baseline and candidate bands are either disjoint by a factor of ~20 or overlap
 within 0.5 %, so the verdict does not depend on machine speed or load. The only wall-clock
-assertions are (a) every wall-time sample is positive and (b) a 250 ms timeout against a child
-that would sleep 10 s completes well under a generous 6 s bound, which tests enforcement, not
-speed. The suite never asserts a specific median for wall-clock data, a specific p-value for
+assertions are (a) every wall-time sample is positive and (b) a 250 ms timeout is enforced long
+before the child would finish by itself (within 6 s against a 10 s sleeper in
+`run.failure_timeout`; within 30 s against a 60 s sleeper in `compare.failure_precedence`, which
+also starts eight other processes). This tests enforcement, not speed. The suite never asserts a specific median for wall-clock data, a specific p-value for
 wall-clock data, or the planted 10 %/1 % demonstration — those belong to your own unit tests
 and README (§13).
 
@@ -785,8 +800,8 @@ also require, and the acceptance suite does **not** verify:
   is reliably flagged and a 1 % noise change is not, with the documented rule.
 - **Adaptive sample counts / adaptive repetitions.** The provided schema fixes the measured
   count in `repetitions` (per case), and the acceptance suite does not exercise adaptive
-  sampling. If you implement adaptive repetition counts (mentioned in the assignment's
-  acceptance checklist), add them as an optional, documented extension of the config that
+  sampling. They are optional. If you implement adaptive repetition counts (see the assignment
+  sheet), add them as an optional, documented extension of the config that
   keeps fixed-`repetitions` configs working; do not change the required fields.
 - **Seeded, reproducible resampling:** unit tests that the same seed and samples reproduce the
   same CI and that the seed is documented.
@@ -825,3 +840,6 @@ Deliver those as required by `assignment.pdf`.
 
 If something in this specification is genuinely ambiguous, the acceptance tests and fixtures
 are the tie-breaker; note the interpretation in your README or design notes.
+Edge cases that neither the text nor a test settles (for example duplicate JSON keys, a
+byte-order mark, `-0` on stdout, or `help` with an unknown word) are yours to decide: pick one
+behaviour, document it and test it.

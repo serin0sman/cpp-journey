@@ -105,9 +105,10 @@ public:
     // YOUR TASK: implement from<Unit>.
     //   1. Add the dimension check from the TODO below so a unit of another
     //      dimension is rejected at compile time.
-    //   2. Return Quantity<Dim>{value * Unit::ratio::num / Unit::ratio::den},
+    //   2. Return Quantity{value * Unit::ratio::num / Unit::ratio::den},
     //      casting the ratio to Rep; multiply before dividing (100 cm -> 1 m
-    //      stays exact).
+    //      stays exact). Inside the class, plain `Quantity` means this
+    //      Quantity<Dim, Rep>; `Quantity<Dim>` would always be the double one.
     //   3. Mark the function `constexpr`.
     //   Tests: tests/test_units.cpp. No scaffold compile-fail case covers
     //   from<Unit> with a wrong unit — add one of your own (R8).
@@ -118,7 +119,7 @@ public:
         //   static_assert(std::is_same_v<typename Unit::dimension, Dim>,
         //       "quantity::Quantity::from<Unit>: unit dimension does not match "
         //       "this quantity's dimension");
-        // TODO: return Quantity<Dim>{value * Unit::ratio::num / Unit::ratio::den}
+        // TODO: return Quantity{value * Unit::ratio::num / Unit::ratio::den}
         // (cast the ratio to Rep; multiply before dividing so common values
         // such as 100 cm -> 1 m are exact).
         (void)value;
@@ -169,7 +170,8 @@ private:
 /// `Quantity<Length>{5}`. Mismatched dimensions must fail to compile.
 // YOUR TASK: implement addition.
 //   1. Add the same-dimension static_assert from the TODO below; the compiler
-//      diagnostic must name both dimensions (cases.json expects Length, Time).
+//      diagnostic must show both operand dimensions (cases.json expects
+//      LengthExp<1> and TimeExp<1>).
 //   2. Return Quantity<D1, R1>{lhs.value() + rhs.value()} and mark `constexpr`.
 //   Tests: tests/test_quantity.cpp; compile_fail/add_length_and_time.cpp.
 template <class D1, class D2, class R1, class R2>
@@ -370,7 +372,8 @@ auto operator==(Quantity<D1, R1> lhs, Quantity<D2, R2> rhs) -> bool {
 /// must fail to compile with a "cannot compare" diagnostic.
 // YOUR TASK: implement three-way comparison.
 //   1. Add the same-dimension static_assert from the TODO below; the compiler
-//      diagnostic must name both dimensions (cases.json expects Length, Time).
+//      diagnostic must show both operand dimensions (cases.json expects
+//      LengthExp<1> and TimeExp<1>).
 //   2. Return lhs.value() <=> rhs.value() and mark `constexpr`.
 //   `<`, `<=`, `>`, `>=` are generated from this operator.
 //   Tests: tests/test_quantity.cpp; compile_fail/compare_length_and_time.cpp.

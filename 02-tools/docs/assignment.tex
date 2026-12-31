@@ -56,7 +56,7 @@ interface, not the statistics: the unit tests for the statistics, the planted 10
 demonstration, the parser fuzz target, golden report tests, sanitizers, CI and the README
 comparison are yours (see \texttt{docs/SPEC.md} \S13). The schema fixes a per-case measured
 count (\texttt{repetitions}); if you implement adaptive sample counts (acceptance
-criterion~4), add them as a documented, backward-compatible extension.
+criterion~4), add them as a documented, backward-compatible extension. They are optional.
 
 \section{What you deliver}
 
@@ -98,7 +98,7 @@ fixtures.
 \item \textbf{Config parser and fuzzing.} Write the config parser yourself (or justify a dependency). It must survive arbitrary bytes without crashing or leaking; a fuzz target (libFuzzer, AFL, or your harness) must exercise it. Parser errors must be actionable.
 \item \textbf{Tests and tooling.} Unit tests for every statistic with hand-computed or independently computed expected values; golden/regression tests for reports; sanitizers (ASan/UBSan, and TSan if you use threads); clang-tidy and clang-format clean; zero compiler warnings.
 \item \textbf{CI.} A GitHub Actions matrix that builds and runs the tests, including sanitizer configurations, on every push. The workflow must be green and must not depend on a benchmark result being stable across runners.
-\item \textbf{Constraints.} C++20; standard library only for the implementation (Catch2 for tests; Google Benchmark allowed only in the README comparison experiment); must work on Linux; no hard-coded knowledge of particular test inputs.
+\item \textbf{Constraints.} C++20; no third-party libraries in the implementation, only the standard library and POSIX system interfaces (Catch2 for tests; Google Benchmark allowed only in the README comparison experiment); must work on Linux; no hard-coded knowledge of particular test inputs.
 \end{enumerate}
 
 \section{Milestones}
@@ -127,7 +127,7 @@ The acceptance tests pass; a planted 10\% regression is reliably flagged and a 1
 \item The CLI conforms to the provided schema in \texttt{docs/SPEC.md}; exit codes distinguish success/no-regression, regression, usage/config errors and runtime failures (failed cases).
 \item A planted 10\% regression is reported as a regression on repeated runs; a planted 1\% noise change is not (with the documented decision rule).
 \item Every statistic has a unit test with an expected value; resampling is seeded and documented.
-\item Warmup, repetitions, adaptive sample counts and timeouts work; child failures never appear as measurements.
+\item Warmup, repetitions and timeouts work (adaptive sample counts are an optional extension); child failures never appear as measurements.
 \item JSON and Markdown reports are complete, reproducible from stored metadata, and include the decision rationale.
 \item The config parser rejects malformed input with location-bearing errors; the fuzz target runs for a sustained period without crashes or leaks.
 \item Sanitizers and clang-tidy are clean; CI matrix is green; the workflows do not rely on stable cross-runner timings.
